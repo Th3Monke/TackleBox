@@ -22,7 +22,7 @@ class Flipper{
  constructor(link){this.link=link;this.id=0;this.wait=new Map();this.buf=new Uint8Array(0);this.mode='text';this.text='';this.chain=Promise.resolve();link.ondata=d=>this.data(d);this.dead=false}
  data(d){
   if(this.mode==='text'){this.text+=String.fromCharCode(...d);return}
-  if(this.mode==='skip')return;
+  if(this.mode==='skip')return;if(this.mode==='cli'){this.oncli(new TextDecoder().decode(d));return}
   this.buf=this.buf.length?concat([this.buf,d]):d;
   for(;;){let h;try{h=Pb.rv(this.buf,0)}catch(e){return this.fail(e)}if(!h||this.buf.length<h[1]+h[0])return;
    const body=this.buf.slice(h[1],h[1]+h[0]);this.buf=this.buf.slice(h[1]+h[0]);
@@ -60,6 +60,12 @@ class Flipper{
  rename(a,b){return this.call(30,[[1,a],[2,b]])} remove(p,rec){return this.call(12,[[1,p],[2,rec?1:0]],60000)}
  screen(){return this.call(20,[])} key(k,t){return this.call(23,[[1,k],[2,t]])}
  alert(){return this.call(38,[])}
+ launch(name,args){return this.call(16,[[1,name],[2,args||'']])} exitApp(){return this.call(47,[])}
+ loadFile(p){return this.call(48,[[1,p]])} press(b){return this.call(49,[[1,b]])} release(){return this.call(50,[])}
+ untar(tar,out){return this.call(71,[[1,tar],[2,out]],180000)}
+ show(b){return this.call(26,[[1,[[1,b]]]])} unshow(){return this.call(27,[])}
+ async cli(on){await this.lock(()=>this.link.write(this.frame(0,19,[])));this.mode='cli';this.oncli=on;this.buf=new Uint8Array(0);await sleep(250);await this.type('\r')}
+ type(t){return this.link.write(new TextEncoder().encode(t))}
  clock(d){return this.call(37,[[1,[[1,d.getHours()],[2,d.getMinutes()],[3,d.getSeconds()],[4,d.getDate()],[5,d.getMonth()+1],[6,d.getFullYear()],[7,d.getDay()||7]]]])}
  reboot(mode){return this.lock(async()=>{const[id]=this.begin(3000);await this.link.write(this.frame(id,31,[[1,mode]]))})}
  async prepareUpdate(manifest){const r=await this.call(41,[[1,manifest]],60000);const c=r[0][46]?(Pb.dec(r[0][46][0])[1]||[0])[0]:0;
@@ -77,9 +83,9 @@ class SerialLink{constructor(port){this.port=port}
  async close(){try{await this.r.cancel();this.r.releaseLock();this.w.releaseLock();await this.port.close()}catch(e){}}}
 // Pretend Flipper for looking around
 class Demo{
- constructor(){this.fs=new Map();const d=p=>this.fs.set(p,null),f=(p,t)=>this.fs.set(p,new TextEncoder().encode(t));d('/ext');
-  for(const c of CATS)d('/ext/'+c.dir);d('/ext/subghz/assets');d('/ext/apps/Tools');f('/ext/infrared/Living_room_TV.ir','Filetype: IR signals file\nVersion: 1\n');f('/ext/infrared/Bedroom_fan.ir','Filetype: IR signals file\nVersion: 1\n');f('/ext/nfc/Test_tag.nfc','Filetype: Flipper NFC device\n');f('/ext/badusb/demo_windows.txt','REM Example script\n');this.fw='1.5.1';this.mntm=false;this.sel=0}
- async info(){return{hardware_name:'Demo',hardware_model:'Flipper Zero',hardware_target:'7',firmware_version:this.fw,firmware_origin_fork:this.mntm?'Momentum':'Official'}}
+ constructor(){this.fs=new Map();const d=p=>this.fs.set(p,null),f=(p,t)=>this.fs.set(p,new TextEncoder().encode(t));d('/ext');d('/ext/apps_data');
+  for(const c of CATS)d('/ext/'+c.dir);d('/ext/subghz/assets');d('/ext/apps/Tools');f('/ext/infrared/Living_room_TV.ir','Filetype: IR signals file\nVersion: 1\n#\nname: Power\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 08 00 00 00\n#\nname: Vol_up\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 02 00 00 00\n#\nname: Vol_dn\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 03 00 00 00\n#\nname: Mute\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 09 00 00 00\n');f('/ext/infrared/Bedroom_fan.ir','Filetype: IR signals file\nVersion: 1\n#\nname: Power\ntype: parsed\nprotocol: NEC\naddress: 01 00 00 00\ncommand: 02 00 00 00\n');f('/ext/nfc/Test_tag.nfc','Filetype: Flipper NFC device\n');f('/ext/badusb/demo_windows.txt','REM Example script\n');this.fw='1.5.1';this.mntm=false;this.sel=0}
+ async info(){return{firmware_api_major:'88',firmware_api_minor:'2',hardware_name:'Demo',hardware_model:'Flipper Zero',hardware_target:'7',firmware_version:this.fw,firmware_origin_fork:this.mntm?'Momentum':'Official'}}
  async power(){return{charge_level:'84'}} async storage(){return{total:31e9,free:27.4e9}}
  async list(p){if(!this.fs.has(p))throw new RpcError(7);const o=[];for(const[k,v]of this.fs)if(k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/'))o.push({dir:v===null,name:k.slice(p.length+1),size:v?v.length:0});return o}
  async exists(p){return this.fs.has(p)} async read(p){if(!this.fs.get(p))throw new RpcError(7);return this.fs.get(p)}
@@ -90,4 +96,8 @@ class Demo{
  draw(){if(!this.onframe)return;const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,128,64);x.font='20px Pixel';x.textBaseline='middle';
   const it=['Sub-GHz','NFC','Infrared','Bad USB','Apps'];for(let i=-1;i<2;i++){const y=32+i*21;x.fillStyle='#000';if(!i)x.fillRect(2,y-10,118,20);x.fillStyle=i?'#000':'#fff';x.fillText(it[(this.sel+i+5)%5],10,y+1)}x.fillStyle='#000';x.fillRect(124,2,1,60);x.fillRect(123,2+this.sel*12,3,12);
   const p=x.getImageData(0,0,128,64).data,b=new Uint8Array(1024);for(let i=0;i<8192;i++)if(p[i*4]<128)b[(i>>10)*128+i%128]|=1<<((i>>7)&7);this.onframe(b,0)}
+ async md5(p){return md5(await this.read(p))} async launch(){} async exitApp(){} async loadFile(){} async press(){} async release(){}
+ async untar(t,out){for(const f of tarRead(await inflate(await this.read(t),'gzip'))){const q=(out+'/'+f.path).split('/');for(let i=3;i<q.length;i++)await this.mkdir(q.slice(0,i).join('/'));this.fs.set(q.join('/'),f.data)}}
+ async show(b){this.onframe&&this.onframe(b,0)} async unshow(){this.draw()}
+ async cli(on){this.oncli=on;on('Demo Flipper command line\r\nType help\r\n\r\n>: ')} async type(t){const c=t.trim();this.oncli(c+'\r\n'+(c==='help'?'help  date  uptime\r\n':c==='date'?new Date().toLocaleString()+'\r\n':c==='uptime'?'Uptime: 0h12m\r\n':c?'This is only a demo\r\n':'')+'\r\n>: ')}
  async alert(){} async clock(){} async reboot(){} async prepareUpdate(){} }

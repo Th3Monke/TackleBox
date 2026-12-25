@@ -5,7 +5,7 @@
 :root{--o:#ff8b29;--hot:#ffb066;--text:#ffdcbc;--dim:#c98a55;--line:#6b3410;--fill:#2b1303;--deep:#150900;--black:#000;color-scheme:dark}
 *{box-sizing:border-box;font-variant-ligatures:none;font-synthesis:none}[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--black);color:var(--text);font:400 16px/1.5 Body,system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/196px minmax(0,1fr);overflow:hidden}
+body{background:var(--black);color:var(--text);font:400 16px/1.5 Body,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/204px minmax(0,1fr);overflow:hidden}
 h1,h2,h3,button,.px,select{font-family:Pixel,Body,sans-serif}
 h1{font-size:44px;line-height:1.15;margin:0 0 6px;font-weight:500;color:var(--o);text-wrap:balance}
 h2{font-size:28px;line-height:1.2;margin:0 0 6px;font-weight:500;color:var(--o)}
@@ -17,13 +17,13 @@ button:disabled{opacity:.4;cursor:default}
 button.quiet{border-color:transparent;padding:6px 10px;min-height:36px;font-size:21px}button.quiet:hover:not(:disabled){border-color:var(--line)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 nav{padding:16px 12px;display:flex;flex-direction:column;gap:4px;border-right:2px solid var(--line);overflow:auto}
-.brand{display:flex;gap:10px;align-items:center;font:400 31px/1 Pixel;color:var(--o);margin:0 0 18px 6px}.brand canvas{width:36px;height:36px;image-rendering:pixelated}
+.brand{display:flex;gap:10px;align-items:center;font:400 31px/1 Pixel;color:var(--o);margin:0}.brand canvas{width:30px;height:30px;image-rendering:pixelated}
 nav button{border-color:transparent;text-align:left;font-size:26px;padding:8px 12px}
 nav button[aria-current=page]{background:var(--o);color:#000}
 .adv{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;font-size:15px;cursor:pointer}
 input[type=checkbox]{accent-color:var(--o);width:19px;height:19px;flex:none}
 main{overflow:auto;padding:26px 30px 40px;scrollbar-color:var(--line) transparent}
-main>section{max-width:900px}
+main>section{max-width:1000px}
 .lead{margin-bottom:20px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 /* device */
@@ -72,14 +72,33 @@ dialog input[type=text]{width:100%;font:16px Body;color:var(--text);background:#
 dialog .row{justify-content:flex-end;margin-top:18px}
 label.check{display:flex;gap:10px;align-items:center;margin-bottom:12px;cursor:pointer}
 .steps li{margin-bottom:8px}
-@media(max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}nav{flex-direction:row;border-right:0;border-bottom:2px solid var(--line);padding:8px}.brand{display:none}nav button{font-size:21px;padding:6px 10px}.adv{margin:0 0 0 auto;white-space:nowrap}footer{grid-column:1}main{padding:18px 16px}.device{gap:12px;padding:14px}.fw{grid-template-columns:1fr}}
+@media(max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}nav{flex-direction:row;border-right:0;border-bottom:2px solid var(--line);padding:8px}nav button{font-size:21px;padding:6px 10px}.adv{margin:0 0 0 auto;white-space:nowrap}footer{grid-column:1}main{padding:18px 16px}.device{gap:12px;padding:14px}.fw{grid-template-columns:1fr}}
 @media(max-width:600px){.device{flex-direction:column}#lcd{max-width:62vw}.list li{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .px{font-size:23px}
-nav button[aria-current=page]:hover{background:var(--hot)}
-</style></head><body><nav aria-label="Main">
- <div class="brand"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas>Tacklebox</div>
- <button data-go="home">My Flipper</button><button data-go="import">Import</button><button data-go="files">Files</button><button data-go="firmware">Firmware</button><button data-go="backup">Backup</button><button data-go="tools">Tools</button>
+nav button[aria-current=page]:hover{background:var(--hot)!important}
+
+h1,h2,nav button,.brand,button:not(.open){text-transform:uppercase;letter-spacing:.02em}
+#bar{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-bottom:2px solid var(--line);-webkit-app-region:drag;user-select:none}#bar button{-webkit-app-region:no-drag}#bar .brand{flex:1;font-size:27px}.ver{color:var(--dim);font:20px Pixel;margin:0 8px}kbd{font:14px Body;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--dim);margin-left:4px}
+.win{display:none;width:40px;min-height:34px;padding:0;border-color:transparent}.shell .win{display:grid;place-items:center}.win i{display:block;width:14px;height:14px;position:relative}.mi{border-bottom:3px solid var(--o)}.ma{border:3px solid var(--o)}.cl:before,.cl:after{content:"";position:absolute;left:-2px;right:-2px;top:6px;height:3px;background:var(--o);transform:rotate(45deg)}.cl:after{transform:rotate(-45deg)}#wClose:hover{background:var(--o)}#wClose:hover i:before,#wClose:hover i:after{background:#000}
+nav button{display:flex;align-items:center;gap:12px;font-size:24px;padding:6px 12px;min-height:40px}nav svg{width:22px;height:20px;fill:currentColor;flex:none}
+.stage{background-image:linear-gradient(var(--fill) 1px,transparent 1px),linear-gradient(90deg,var(--fill) 1px,transparent 1px)}.device,dialog{background:#050300}
+.stage:fullscreen{display:grid;place-content:center;justify-items:center;border:0;border-radius:0}.stage:fullscreen .device{zoom:1.7}
+main>.wideS{max-width:1240px}.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}.head h1{margin:0}
+input[type=search],input[type=number],textarea,#cliI{font:16px Body;color:var(--text);background:#000;border:2px solid var(--o);border-radius:6px;padding:9px 12px;min-height:42px}input[type=search]{min-width:220px}input[type=number]{width:84px}::placeholder{color:var(--dim)}textarea{width:100%;resize:vertical;margin:12px 0}dialog textarea{height:44vh;font-size:15px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.chip{font-size:20px;padding:4px 12px;min-height:36px;border-color:var(--line)}.chip[aria-pressed=true]{background:var(--o);color:#000;border-color:var(--o)}
+.grid{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:12px}.card{border:2px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--deep)}.card:hover{border-color:var(--o)}.card p{margin:0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.card>button{margin-top:auto}.card h2{margin:0}.cardTop{display:flex;gap:12px;align-items:center;width:100%}.msg{grid-column:1/-1;padding:20px 0}
+.icon{width:44px;height:44px;padding:7px;background:var(--o);border-radius:6px;image-rendering:pixelated;flex:none;object-fit:contain}.icon.big{width:64px;height:64px}.blank{display:grid;place-items:center;font:30px/1 Pixel;color:#000}.open.name{border:0;background:none;font:26px/1 Pixel;color:var(--o);padding:0;min-height:0;text-transform:none}
+.shot{width:100%;aspect-ratio:2;background:var(--o);border-radius:4px;image-rendering:pixelated;object-fit:contain}.shots{display:flex;gap:10px;overflow-x:auto;margin:14px 0}.shots .shot{width:256px;flex:none}.long{white-space:pre-wrap;max-height:34vh;overflow:auto;margin-bottom:10px;overflow-wrap:anywhere}summary{cursor:pointer;margin-bottom:8px}
+dialog.wide{max-width:760px}dialog h2{font-size:32px}.bulk{display:flex;gap:10px;align-items:center;background:var(--fill);padding:8px 12px;border-radius:6px;margin-bottom:6px;flex-wrap:wrap}
+.keys{display:flex;flex-wrap:wrap;gap:8px;max-height:46vh;overflow:auto;padding:3px}.keycap{border:2px solid var(--line);border-radius:6px;padding:3px 10px}
+#paint{width:100%;max-width:768px;aspect-ratio:2;image-rendering:pixelated;border:3px solid var(--o);border-radius:8px;display:block;margin-bottom:12px;cursor:crosshair;touch-action:none}
+#term{height:300px;overflow:auto;background:#000;border:2px solid var(--line);border-radius:6px;padding:10px;font:14px/1.4 ui-monospace,Consolas,monospace;color:var(--o);white-space:pre-wrap;margin:14px 0 8px}#cliI{width:100%}
+.du{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:12px;align-items:center;margin-bottom:6px}.du span{overflow:hidden;text-overflow:ellipsis}.du i{height:14px;background:var(--o);min-width:2px}.du b{text-align:right;font-weight:400}
+main{scrollbar-width:thin}@media(max-width:820px){nav{overflow-x:auto}nav button{flex:none}.adv{flex:none}.ver,kbd{display:none}}
+</style></head><body><header id="bar"><div class="brand"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas>Tacklebox</div><button id="find" class="quiet">Search <kbd>Ctrl K</kbd></button><span class="ver">2.0.0</span><button id="wMin" class="win" aria-label="Minimize"><i class="mi"></i></button><button id="wMax" class="win" aria-label="Maximize"><i class="ma"></i></button><button id="wClose" class="win" aria-label="Close"><i class="cl"></i></button></header>
+<nav aria-label="Main">
+ <button data-go="home">My Flipper</button><button data-go="apps">Apps</button><button data-go="themes">Themes</button><button data-go="remotes">Remotes</button><button data-go="import">Import</button><button data-go="files">Files</button><button data-go="studio">Studio</button><button data-go="firmware">Firmware</button><button data-go="backup">Backup</button><button data-go="tools">Tools</button>
  <label class="adv"><input type="checkbox" id="adv">Advanced mode</label>
 </nav>
 <main>
@@ -95,9 +114,32 @@ nav button[aria-current=page]:hover{background:var(--hot)}
  </div>
  <div id="homeOn" hidden>
   <dl class="facts" id="facts"></dl>
-  <div class="row"><button class="main" data-go="import">Import files</button><button data-go="firmware">Update firmware</button><button id="shot">Save screenshot</button></div>
+  <div class="row"><button class="main" data-go="apps">Get apps</button><button data-go="import">Import files</button><button data-go="firmware">Update firmware</button><button id="shot">Save screenshot</button><button id="rec">Record screen</button><button id="full">Full screen</button></div>
  </div>
  <div id="homeOff" class="box"><h2>Not showing up?</h2><ul class="steps"><li>Close qFlipper and any Flipper web page. Only one app can use the Flipper at a time.</li><li>Unlock the Flipper and go back to its home screen.</li><li>Try another cable or USB port. Some cables only charge.</li></ul></div>
+</section>
+
+<section id="apps" hidden class="wideS">
+ <div class="head"><h1>Apps</h1><div class="row"><button class="chip" id="aAll" aria-pressed="true">Catalog</button><button class="chip" id="aMine" aria-pressed="false">Installed</button><button class="main" id="aUp" hidden>Update all</button></div></div>
+ <div class="row" id="aBar"><input type="search" id="aQ" class="grow" placeholder="Search the official app catalog" aria-label="Search apps"><select id="aSort" aria-label="Sort apps"><option value="updated_at">Recently updated</option><option value="created_at">Newest</option><option value="name">A to Z</option></select></div>
+ <div class="chips" id="aChips"></div><ul class="grid" id="aGrid"></ul><button id="aMore" hidden>Show more apps</button>
+</section>
+<section id="themes" hidden class="wideS">
+ <h1>Themes</h1><p class="lead">New animations, icons and fonts for your Flipper, from the Momentum community.</p><div class="note" id="tNote" hidden><p>Themes need Momentum firmware. Your Flipper runs the official one.</p><button data-go="firmware">Get Momentum</button></div>
+ <input type="search" id="tQ" placeholder="Search themes" aria-label="Search themes"><ul class="grid" id="tGrid"></ul>
+</section>
+<section id="remotes" hidden>
+ <h1>Remotes</h1><p class="lead">Lost a remote? Find your TV, fan, AC or speaker and add it. Then open Files, Infrared and press Use to control it from here.</p>
+ <div class="row"><input type="search" id="rQ" class="grow" placeholder="Brand or model, like Samsung" aria-label="Search remotes"><select id="rCat" aria-label="Kind of device"></select></div><p class="sub" id="rCount" role="status" style="margin-top:10px"></p><ul class="list" id="rList"></ul><p class="sub">From the community <a href="https://github.com/Lucaslhm/Flipper-IRDB" target="_blank" rel="noopener">Flipper-IRDB</a> library.</p>
+</section>
+<section id="studio" hidden>
+ <h1>Studio</h1>
+ <h2>Draw</h2><p>Draw or drop in a picture, then show it on your Flipper live.</p>
+ <canvas id="paint" width="128" height="64" aria-label="Drawing, 128 by 64 pixels"></canvas>
+ <div class="row"><button class="chip" id="pPen" aria-pressed="true">Pen</button><button class="chip" id="pErase">Eraser</button><select id="pSize" aria-label="Pen size"><option value="1">Thin</option><option value="3">Medium</option><option value="6">Thick</option></select><button id="pUndo">Undo</button><button id="pText">Text</button><button id="pImg">Picture</button><input type="file" id="pImgF" accept="image/*" hidden><button id="pInv">Invert</button><button id="pClear">Clear</button></div>
+ <div class="row" style="margin-top:10px"><button class="main" id="pLive">Show on Flipper</button><button id="pGrab">Copy Flipper screen</button><button id="pSave">Save as PNG</button></div>
+ <div class="box" style="margin-top:26px"><h2>Tunes</h2><p>Write notes from A to G with commas between them. P is a pause, # is sharp, a number in front is the length and a number after is the octave.</p>
+ <div class="row"><label>Start from <select id="nPick"></select></label><label>Speed <input type="number" id="nBpm" min="30" max="400"></label><label>Length <input type="number" id="nDur" min="1" max="32"></label><label>Octave <input type="number" id="nOct" min="2" max="7"></label></div><textarea id="nNotes" rows="3" aria-label="Notes" spellcheck="false"></textarea><div class="row"><button id="nPlay">Play here</button><button class="main" id="nSend">Send to Flipper</button></div></div>
 </section>
 
 <section id="import" hidden>
@@ -131,7 +173,10 @@ nav button[aria-current=page]:hover{background:var(--hot)}
  <li><div class="grow">Find my Flipper<span class="sub">Makes it beep, flash and buzz</span></div><button id="tAlert">Ring it</button></li>
  <li><div class="grow">Set the clock<span class="sub">Copies the time from this computer</span></div><button id="tClock">Set clock</button></li>
  <li><div class="grow">Restart<span class="sub">Fixes most frozen or odd behavior</span></div><button id="tBoot">Restart Flipper</button></li>
- <li><div class="grow">Get more apps<span class="sub">Opens the official app catalog in a new window. Close Tacklebox before connecting there.</span></div><a class="px" href="https://lab.flipper.net/apps" target="_blank" rel="noopener">Open catalog</a></li></ul>
+</ul>
+ <div class="box"><h2>Tacklebox color</h2><div class="chips" id="looks"></div></div>
+ <div class="box"><h2>What is using my SD card?</h2><div id="du"></div><button id="duB">Measure</button></div>
+ <div class="advOnly box"><h2>Command line</h2><p>Type commands straight to your Flipper. Start with help.</p><button id="cliB">Open command line</button><div id="cli" hidden><pre id="term" tabindex="0"></pre><input type="text" id="cliI" aria-label="Command" placeholder="Type a command and press Enter" autocomplete="off" spellcheck="false"></div></div>
  <div class="advOnly box"><h2>Device details</h2><dl class="facts" id="allInfo"></dl><div class="row"><button id="tDfu">Restart in recovery mode (DFU)</button></div></div>
 </section>
 </main>
@@ -161,7 +206,7 @@ class Flipper{
  constructor(link){this.link=link;this.id=0;this.wait=new Map();this.buf=new Uint8Array(0);this.mode='text';this.text='';this.chain=Promise.resolve();link.ondata=d=>this.data(d);this.dead=false}
  data(d){
   if(this.mode==='text'){this.text+=String.fromCharCode(...d);return}
-  if(this.mode==='skip')return;
+  if(this.mode==='skip')return;if(this.mode==='cli'){this.oncli(new TextDecoder().decode(d));return}
   this.buf=this.buf.length?concat([this.buf,d]):d;
   for(;;){let h;try{h=Pb.rv(this.buf,0)}catch(e){return this.fail(e)}if(!h||this.buf.length<h[1]+h[0])return;
    const body=this.buf.slice(h[1],h[1]+h[0]);this.buf=this.buf.slice(h[1]+h[0]);
@@ -199,6 +244,12 @@ class Flipper{
  rename(a,b){return this.call(30,[[1,a],[2,b]])} remove(p,rec){return this.call(12,[[1,p],[2,rec?1:0]],60000)}
  screen(){return this.call(20,[])} key(k,t){return this.call(23,[[1,k],[2,t]])}
  alert(){return this.call(38,[])}
+ launch(name,args){return this.call(16,[[1,name],[2,args||'']])} exitApp(){return this.call(47,[])}
+ loadFile(p){return this.call(48,[[1,p]])} press(b){return this.call(49,[[1,b]])} release(){return this.call(50,[])}
+ untar(tar,out){return this.call(71,[[1,tar],[2,out]],180000)}
+ show(b){return this.call(26,[[1,[[1,b]]]])} unshow(){return this.call(27,[])}
+ async cli(on){await this.lock(()=>this.link.write(this.frame(0,19,[])));this.mode='cli';this.oncli=on;this.buf=new Uint8Array(0);await sleep(250);await this.type('\r')}
+ type(t){return this.link.write(new TextEncoder().encode(t))}
  clock(d){return this.call(37,[[1,[[1,d.getHours()],[2,d.getMinutes()],[3,d.getSeconds()],[4,d.getDate()],[5,d.getMonth()+1],[6,d.getFullYear()],[7,d.getDay()||7]]]])}
  reboot(mode){return this.lock(async()=>{const[id]=this.begin(3000);await this.link.write(this.frame(id,31,[[1,mode]]))})}
  async prepareUpdate(manifest){const r=await this.call(41,[[1,manifest]],60000);const c=r[0][46]?(Pb.dec(r[0][46][0])[1]||[0])[0]:0;
@@ -216,9 +267,9 @@ class SerialLink{constructor(port){this.port=port}
  async close(){try{await this.r.cancel();this.r.releaseLock();this.w.releaseLock();await this.port.close()}catch(e){}}}
 // Pretend Flipper for looking around
 class Demo{
- constructor(){this.fs=new Map();const d=p=>this.fs.set(p,null),f=(p,t)=>this.fs.set(p,new TextEncoder().encode(t));d('/ext');
-  for(const c of CATS)d('/ext/'+c.dir);d('/ext/subghz/assets');d('/ext/apps/Tools');f('/ext/infrared/Living_room_TV.ir','Filetype: IR signals file\nVersion: 1\n');f('/ext/infrared/Bedroom_fan.ir','Filetype: IR signals file\nVersion: 1\n');f('/ext/nfc/Test_tag.nfc','Filetype: Flipper NFC device\n');f('/ext/badusb/demo_windows.txt','REM Example script\n');this.fw='1.5.1';this.mntm=false;this.sel=0}
- async info(){return{hardware_name:'Demo',hardware_model:'Flipper Zero',hardware_target:'7',firmware_version:this.fw,firmware_origin_fork:this.mntm?'Momentum':'Official'}}
+ constructor(){this.fs=new Map();const d=p=>this.fs.set(p,null),f=(p,t)=>this.fs.set(p,new TextEncoder().encode(t));d('/ext');d('/ext/apps_data');
+  for(const c of CATS)d('/ext/'+c.dir);d('/ext/subghz/assets');d('/ext/apps/Tools');f('/ext/infrared/Living_room_TV.ir','Filetype: IR signals file\nVersion: 1\n#\nname: Power\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 08 00 00 00\n#\nname: Vol_up\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 02 00 00 00\n#\nname: Vol_dn\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 03 00 00 00\n#\nname: Mute\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 09 00 00 00\n');f('/ext/infrared/Bedroom_fan.ir','Filetype: IR signals file\nVersion: 1\n#\nname: Power\ntype: parsed\nprotocol: NEC\naddress: 01 00 00 00\ncommand: 02 00 00 00\n');f('/ext/nfc/Test_tag.nfc','Filetype: Flipper NFC device\n');f('/ext/badusb/demo_windows.txt','REM Example script\n');this.fw='1.5.1';this.mntm=false;this.sel=0}
+ async info(){return{firmware_api_major:'88',firmware_api_minor:'2',hardware_name:'Demo',hardware_model:'Flipper Zero',hardware_target:'7',firmware_version:this.fw,firmware_origin_fork:this.mntm?'Momentum':'Official'}}
  async power(){return{charge_level:'84'}} async storage(){return{total:31e9,free:27.4e9}}
  async list(p){if(!this.fs.has(p))throw new RpcError(7);const o=[];for(const[k,v]of this.fs)if(k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/'))o.push({dir:v===null,name:k.slice(p.length+1),size:v?v.length:0});return o}
  async exists(p){return this.fs.has(p)} async read(p){if(!this.fs.get(p))throw new RpcError(7);return this.fs.get(p)}
@@ -229,6 +280,10 @@ class Demo{
  draw(){if(!this.onframe)return;const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,128,64);x.font='20px Pixel';x.textBaseline='middle';
   const it=['Sub-GHz','NFC','Infrared','Bad USB','Apps'];for(let i=-1;i<2;i++){const y=32+i*21;x.fillStyle='#000';if(!i)x.fillRect(2,y-10,118,20);x.fillStyle=i?'#000':'#fff';x.fillText(it[(this.sel+i+5)%5],10,y+1)}x.fillStyle='#000';x.fillRect(124,2,1,60);x.fillRect(123,2+this.sel*12,3,12);
   const p=x.getImageData(0,0,128,64).data,b=new Uint8Array(1024);for(let i=0;i<8192;i++)if(p[i*4]<128)b[(i>>10)*128+i%128]|=1<<((i>>7)&7);this.onframe(b,0)}
+ async md5(p){return md5(await this.read(p))} async launch(){} async exitApp(){} async loadFile(){} async press(){} async release(){}
+ async untar(t,out){for(const f of tarRead(await inflate(await this.read(t),'gzip'))){const q=(out+'/'+f.path).split('/');for(let i=3;i<q.length;i++)await this.mkdir(q.slice(0,i).join('/'));this.fs.set(q.join('/'),f.data)}}
+ async show(b){this.onframe&&this.onframe(b,0)} async unshow(){this.draw()}
+ async cli(on){this.oncli=on;on('Demo Flipper command line\r\nType help\r\n\r\n>: ')} async type(t){const c=t.trim();this.oncli(c+'\r\n'+(c==='help'?'help  date  uptime\r\n':c==='date'?new Date().toLocaleString()+'\r\n':c==='uptime'?'Uptime: 0h12m\r\n':c?'This is only a demo\r\n':'')+'\r\n>: ')}
  async alert(){} async clock(){} async reboot(){} async prepareUpdate(){} }
 
 // Zip (stored) writer, zip reader, tar reader
@@ -263,12 +318,15 @@ const CATS=[
  {dir:'ibutton',name:'iButton',what:'Round metal touch keys',ext:['ibtn']},
  {dir:'badusb',name:'Bad USB',what:'Scripts the Flipper types into a computer. Read one before you run it',ext:[]},
  {dir:'apps',name:'Apps',what:'Games and tools that run on the Flipper',ext:['fap'],put:'apps/Tools'},
- {dir:'music_player',name:'Music',what:'Tunes for the music player app',ext:['fmf']}];
-const HELP=!!window.TB_TOKEN;
+ {dir:'apps_data/music_player',name:'Music',what:'Tunes for the music player app',ext:['fmf']}];
+const HELP=!!window.TB_TOKEN,SITE=!HELP;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):x==='class'?e.className=a[x]:a[x]===true?e.setAttribute(x,''):a[x]!==false&&a[x]!=null&&e.setAttribute(x,a[x]);e.append(...k.filter(x=>x!=null));return e};
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):x==='class'?e.className=a[x]:x.startsWith('aria-')?a[x]!=null&&e.setAttribute(x,String(a[x])):a[x]===true?e.setAttribute(x,''):a[x]!==false&&a[x]!=null&&e.setAttribute(x,a[x]);e.append(...k.filter(x=>x!=null));return e};
 const S={dev:null,demo:false,info:{},power:{},store:null,busy:false,path:null,queue:[],fw:{},updating:null};
 const size=n=>n<1000?n+' B':n<1e6?(n/1e3).toFixed(n<1e4?1:0)+' KB':n<1e9?(n/1e6).toFixed(1)+' MB':(n/1e9).toFixed(1)+' GB';
+const net=(u,o={})=>HELP?fetch(`/net?t=${TB_TOKEN}&u=${encodeURIComponent(u)}`,o):fetch(u,o);
+async function getJSON(u,o){const r=await net(u,o);if(!r.ok)throw Error('The server answered with an error ('+r.status+').');return r.json()}
+async function download(u,p,label,sha){p.set(label,0);const q=await net(u);if(!q.ok)throw Error('The download did not start. Check your internet and try again.');const len=+q.headers.get('content-length')||0,rd=q.body.getReader(),parts=[];let n=0;for(;;){const{value,done}=await rd.read();if(done)break;parts.push(value);n+=value.length;p.set(label,len?n/len:null)}const b=concat(parts);if(sha&&hex(await crypto.subtle.digest('SHA-256',b))!==sha)throw Error('The download was damaged, so nothing was installed. Try again.');return b}
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 function log(t){const l=$('#log'),at=l.scrollTop+l.clientHeight>l.scrollHeight-20;l.append('['+new Date().toLocaleTimeString()+'] '+t+'\n');while(l.childNodes.length>600)l.firstChild.remove();if(at)l.scrollTop=l.scrollHeight}
 function say(t){$('#status').textContent=t;log(t)}
@@ -290,16 +348,17 @@ async function job(title,fn){if(S.busy)return;if(!S.dev){tell('Plug in your Flip
  S.busy=true;const p=progress(title);let r;try{r=await fn(p);p.end()}catch(e){p.end();say(title+' failed: '+e.message);tell('That did not work',e.message)}finally{S.busy=false;S.updating=null;paint()}return r}
 
 /* navigation */
-function go(id){for(const s of $$('main>section'))s.hidden=s.id!==id;for(const b of $$('nav [data-go]'))b.dataset.go===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('main').scrollTop=0;if(id==='files')showFiles(S.path);if(id==='firmware')loadFw()}
+function go(id){for(const s of $$('main>section'))s.hidden=s.id!==id;for(const b of $$('nav [data-go]'))b.dataset.go===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('main').scrollTop=0;if(id==='files')showFiles(S.path);if(id==='firmware')loadFw();if(PAGES[id])PAGES[id]()}
+const PAGES={};
 $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('#adv').checked=pref('adv')==='1';const adv=()=>{pref('adv',$('#adv').checked?'1':'0');$$('.advOnly').forEach(e=>e.hidden=!$('#adv').checked);if(!$('#files').hidden)showFiles(S.path)};$('#adv').onchange=adv;
 $('#logB').onclick=()=>{const l=$('#log');l.hidden=!l.hidden;$('#logB').setAttribute('aria-expanded',!l.hidden);l.scrollTop=l.scrollHeight};
 
 /* screen */
-const lcd=$('#lcd'),cx=lcd.getContext('2d');let lure=true;
-function frame(b,o){const v=o>1;lcd.classList.toggle('tall',v);const W=v?64:128,H=v?128:64;if(lcd.width!==W){lcd.width=W;lcd.height=H}const im=cx.createImageData(W,H);
+let LC=[255,139,41];const lcd=$('#lcd'),cx=lcd.getContext('2d');let lure=true;
+let lastFrame=null;function frame(b,o){lastFrame=b;const v=o>1;lcd.classList.toggle('tall',v);const W=v?64:128,H=v?128:64;if(lcd.width!==W){lcd.width=W;lcd.height=H}const im=cx.createImageData(W,H);
  for(let y=0;y<64;y++)for(let x=0;x<128;x++){const on=b[(y>>3)*128+x]>>(y&7)&1;let X=x,Y=y;if(o===1){X=127-x;Y=63-y}else if(o===2){X=y;Y=127-x}else if(o===3){X=63-y;Y=x}
-  const i=(Y*W+X)*4;im.data[i]=on?0:255;im.data[i+1]=on?0:139;im.data[i+2]=on?0:41;im.data[i+3]=255}cx.putImageData(im,0,0)}
+  const i=(Y*W+X)*4;im.data[i]=on?0:LC[0];im.data[i+1]=on?0:LC[1];im.data[i+2]=on?0:LC[2];im.data[i+3]=255}cx.putImageData(im,0,0)}
 // The mascot: an anglerfish whose lure lights up
 function fish(x,ox,oy,s,fg,bg,lit){const p=(a,b,w=1,h=1,c=fg)=>{x.fillStyle=c;x.fillRect(ox+a*s,oy+b*s,w*s,h*s)};
  [[8,8,9],[6,9,13],[5,10,15],[4,11,16],[4,12,17],[3,13,18],[3,14,18],[3,15,18],[4,16,17],[4,17,16],[5,18,14],[7,19,10]].forEach(r=>p(r[0],r[1],r[2]));
@@ -307,12 +366,11 @@ function fish(x,ox,oy,s,fg,bg,lit){const p=(a,b,w=1,h=1,c=fg)=>{x.fillStyle=c;x.
  p(6,10,4,4,bg);p(7,11,2,2);p(3,16,9,2,bg);for(const a of[4,6,8,10])p(a,16);for(const a of[5,7,9])p(a,17);p(14,14,3,1,bg);p(15,15,2,1,bg);
  p(9,5);p(9,6);p(9,7);p(8,4);p(6,3,2,1);p(4,4,2,1);p(3,5);
  if(lit){p(2,6,3,3);p(3,7,1,1,bg);p(0,7);p(6,7);p(1,10);p(3,10)}else{p(2,6,3,1);p(2,8,3,1);p(2,7);p(4,7)}}
-function idle(){if(S.dev)return;lcd.width=128;lcd.height=64;lcd.classList.remove('tall');cx.fillStyle='#ff8b29';cx.fillRect(0,0,128,64);fish(cx,6,8,2,'#000','#ff8b29',lure);cx.fillStyle='#000';cx.font='20px Pixel';cx.textBaseline='alphabetic';cx.fillText('Plug me',64,31);cx.fillText('in!',64,48);const m=cx.getImageData(62,0,66,64);for(let i=0;i<m.data.length;i+=4){const k=m.data[i]<128;m.data[i]=k?0:255;m.data[i+1]=k?0:139;m.data[i+2]=k?0:41}cx.putImageData(m,62,0)}
+function idle(){if(S.dev)return;lcd.width=128;lcd.height=64;lcd.classList.remove('tall');const C=`rgb(${LC})`;cx.fillStyle=C;cx.fillRect(0,0,128,64);fish(cx,6,8,2,'#000',C,lure);cx.fillStyle='#000';cx.font='20px Pixel';cx.textBaseline='alphabetic';cx.fillText('Plug me',64,31);cx.fillText('in!',64,48);const m=cx.getImageData(62,0,66,64);for(let i=0;i<m.data.length;i+=4){const k=m.data[i+1]<LC[1]/2;m.data[i]=k?0:LC[0];m.data[i+1]=k?0:LC[1];m.data[i+2]=k?0:LC[2]}cx.putImageData(m,62,0)}
 setInterval(()=>{if(!S.dev&&!matchMedia('(prefers-reduced-motion:reduce)').matches){lure=!lure;idle()}},900);
-fish($('#logo').getContext('2d'),0,0,1,'#ff8b29','#000',true);
 
 /* buttons: tap or hold */
-const send=(k,t)=>S.dev&&!S.busy&&S.dev.key(k,t).catch(e=>log(e.message));
+const send=(k,t)=>S.dev&&!S.busy&&!S.cli&&S.dev.key(k,t).catch(e=>log(e.message));
 function tap(k){send(k,0);send(k,2);send(k,1)}
 $$('#pad button').forEach(b=>{const k=+b.dataset.k;let tm=0,rep=0,held=false,down=false;
  b.onpointerdown=e=>{if(e.button||!S.dev||S.busy)return;b.setPointerCapture(e.pointerId);down=true;held=false;b.classList.add('down');send(k,0);tm=setTimeout(()=>{held=true;send(k,3);rep=setInterval(()=>send(k,4),200)},450)};
@@ -324,7 +382,8 @@ const isMom=i=>/momentum/i.test(i.firmware_origin_fork||'')||/^mntm/i.test(i.fir
 const fwName=i=>{const f=i.firmware_origin_fork;return(isMom(i)?'Momentum':!f||/^official$/i.test(f)?'Official':f)+' '+(i.firmware_version&&i.firmware_version!=='unknown'?i.firmware_version:i.firmware_commit||'')};
 async function refresh(){const d=S.dev;if(!d)return;S.info=await d.info();S.power=await d.power().catch(()=>({}));S.store=await d.storage().catch(()=>null)}
 async function attach(d,demo){S.dev=d;S.demo=demo;d.onframe=(b,o)=>{if(S.dev===d)frame(b,o)};await refresh();if(S.dev!==d)return;await d.screen().catch(e=>log('Screen: '+e.message));paint();if(!demo)say((S.info.hardware_name||'Flipper')+' is connected');else say('This is a pretend Flipper. Nothing here is real.');if(!$('#files').hidden)showFiles(S.path)}
-function detach(why){const was=S.dev;S.dev=null;S.demo=false;if(was&&was.fail)was.fail(Error('The Flipper was unplugged.'));S.path=null;idle();paint();if(!$('#files').hidden)showFiles(null);if(why)say(why)}
+function detach(why){const was=S.dev;S.dev=null;S.demo=false;S.cli=false;S.apps=null;S.packs=null;if(was&&was.fail)was.fail(Error('The Flipper was unplugged.'));S.path=null;idle();paint();if(!$('#files').hidden)showFiles(null);if(why)say(why)}
+const PAINT=[];
 function paint(){const on=!!S.dev,i=S.info;$('#stage').classList.toggle('off',!on);$('#homeOn').hidden=!on;$('#homeOff').hidden=on;
  $('#heroT').textContent=on?(S.demo?'Demo Flipper':i.hardware_name||'Your Flipper'):'Plug in your Flipper';
  $('#heroP').textContent=on?'Click the buttons or use your arrow keys, Enter and Backspace. Hold a button for a long press.':HELP?'Use a USB cable that can carry data. Tacklebox finds it by itself.':'Use a USB cable that can carry data, then press Connect.';
@@ -332,7 +391,7 @@ function paint(){const on=!!S.dev,i=S.info;$('#stage').classList.toggle('off',!o
  const facts=(q,o)=>$(q).replaceChildren(...o.map(([a,b])=>el('div',{},el('dt',{},a),el('dd',{},b))));
  if(on){const c=S.power.charge_level??S.power['charge.level'];facts('#facts',[['Battery',c?c+'%':'Unknown'],['SD card',S.store&&S.store.total?size(S.store.free)+' free':'Not found'],['Firmware',fwName(i)]]);facts('#allInfo',Object.entries({...i,...S.power}))}
  else $('#allInfo').replaceChildren();
- $$('#send,#bk,#rs,#tAlert,#tClock,#tBoot,#tDfu,#fwFile,#shot').forEach(b=>b.disabled=!on);paintFw();paintQ()}
+ $$('#send,#bk,#rs,#tAlert,#tClock,#tBoot,#tDfu,#fwFile,#shot').forEach(b=>b.disabled=!on);paintFw();paintQ();PAINT.forEach(f=>f())}
 $('#demo').onclick=()=>{if(S.demo){detach('Left the demo');if(HELP)ws&&ws.readyState===1&&ws.send('{"t":"scan"}');else autoSerial()}else attach(new Demo,true)};
 let ws,link=null,tries=0;
 async function handshake(l,retry){const d=new Flipper(l);l.flipper=d;say('Found your Flipper. Connecting…');try{await d.start();tries=0;await attach(d,false)}catch(e){d.fail(e);if(S.dev===d)detach();if(link!==l)return;log('Connect: '+e.message);say(++tries>2?'Your Flipper is not answering. Restart it: hold Left and Back for a few seconds.':'Trying again…');retry()}}
@@ -375,14 +434,16 @@ addEventListener('drop',async e=>{e.preventDefault();dragN=0;hot(false);if(S.bus
 
 /* files */
 let filesRun=0;
-async function showFiles(path){const run=++filesRun,box=$('#filesBody');S.path=path;if(!S.dev){box.replaceChildren(el('p',{},'Plug in your Flipper to see what is on it.'));return}
+const picked=new Set;
+async function showFiles(path){if(path!==S.path)picked.clear();const run=++filesRun,box=$('#filesBody');S.path=path;if(!S.dev){box.replaceChildren(el('p',{},'Plug in your Flipper to see what is on it.'));return}
  if(!path){box.replaceChildren(el('p',{class:'lead'},'Pick what you want to look at.'),el('div',{class:'cats'},...CATS.map(c=>el('button',{onclick:()=>showFiles('/ext/'+c.dir)},c.name,el('span',{class:'sub',style:'display:block'},c.what))),...($('#adv').checked?[el('button',{onclick:()=>showFiles('/ext')},'Everything',el('span',{class:'sub',style:'display:block'},'The whole SD card'))]:[])));return}
- const parts=path.split('/').filter(Boolean),cat=CATS.find(c=>c.dir===parts[1]);
+ const parts=path.split('/').filter(Boolean),cat=CATS.find(c=>c.dir===parts[1]||c.dir===parts.slice(1,3).join('/'));
  const crumbs=el('div',{class:'row crumbs',style:'margin-bottom:12px'},el('button',{class:'quiet',onclick:()=>showFiles(null)},'All files'));parts.forEach((p,i)=>{if(i===0&&parts.length>1&&!$('#adv').checked)return;crumbs.append('/',el('button',{class:'quiet',onclick:()=>showFiles('/'+parts.slice(0,i+1).join('/'))},i===0?'SD card':i===1&&cat?cat.name:p))});
- const list=el('ul',{class:'list'},el('li',{},'Loading…'));box.replaceChildren(crumbs,el('div',{class:'row',style:'margin-bottom:8px'},el('button',{onclick:()=>go('import')},'Import files'),el('button',{onclick:()=>newFolder(path)},'New folder')),list);
+ const list=el('ul',{class:'list'},el('li',{},'Loading…')),bulk=el('div',{class:'bulk',hidden:true}),paintBulk=()=>{bulk.hidden=!picked.size;bulk.replaceChildren(el('span',{class:'grow'},picked.size+' selected'),el('button',{onclick:()=>saveMany([...picked])},'Save as .zip'),el('button',{onclick:()=>delMany([...picked])},'Delete'),el('button',{onclick:()=>{picked.clear();list.querySelectorAll('input').forEach(i=>i.checked=false);paintBulk()}},'Clear'))};box.replaceChildren(crumbs,el('div',{class:'row',style:'margin-bottom:8px'},el('button',{onclick:()=>go('import')},'Import files'),el('button',{onclick:()=>newFolder(path)},'New folder'),el('button',{onclick:()=>newText(path)},'New text file'),el('input',{type:'search',placeholder:'Find in this folder','aria-label':'Find in this folder',oninput:e=>{const q=e.target.value.toLowerCase();for(const l of list.children)l.hidden=!l.textContent.toLowerCase().includes(q)}})),bulk,list);paintBulk();
  let items;try{items=await S.dev.list(path)}catch(e){if(e.code===7)items=[];else{if(run===filesRun)list.replaceChildren(el('li',{},e.message));return}}
  if(run!==filesRun)return;items=items.filter(i=>$('#adv').checked||!i.name.startsWith('.')).sort((a,b)=>b.dir-a.dir||a.name.localeCompare(b.name,undefined,{numeric:true}));
- list.replaceChildren(...(items.length?items.map(i=>{const full=join(path,i.name);return el('li',{},el('div',{class:'grow'},i.dir?el('button',{class:'open',onclick:()=>showFiles(full)},i.name+'/'):i.name,el('span',{class:'sub'},i.dir?'Folder':size(i.size))),
+ list.replaceChildren(...(items.length?items.map(i=>{const full=join(path,i.name);const T=!i.dir&&i.size<2e5&&TEXT.test(i.name);return el('li',{},el('input',{type:'checkbox','aria-label':'Select '+i.name,checked:picked.has(full),onchange:e=>{e.target.checked?picked.add(full):picked.delete(full);paintBulk()}}),el('div',{class:'grow'},i.dir?el('button',{class:'open',onclick:()=>showFiles(full)},i.name+'/'):T?el('button',{class:'open',onclick:()=>edit(full)},i.name):i.name,el('span',{class:'sub'},i.dir?'Folder':size(i.size))),
+   /\.ir$/i.test(i.name)?el('button',{class:'quiet','aria-label':'Use remote '+i.name,onclick:()=>useRemote(full)},'Use'):null,/\.fap$/i.test(i.name)?el('button',{class:'quiet','aria-label':'Open '+i.name,onclick:()=>openApp(full,i.name)},'Open'):null,
    i.dir?null:el('button',{class:'quiet','aria-label':'Save '+i.name+' to this computer',onclick:()=>job('Saving '+i.name,async p=>{p.set('Copying from the Flipper');save(new Blob([await S.dev.read(full)]),i.name);say('Saved '+i.name+' to your Downloads')})},'Save'),
    el('button',{class:'quiet','aria-label':'Rename '+i.name,onclick:()=>rename(path,i)},'Rename'),el('button',{class:'quiet','aria-label':'Delete '+i.name,onclick:()=>del(path,i)},'Delete'))}):[el('li',{},'Nothing here yet. Import files to add some.')]))}
 const quick=async(fn,done)=>{if(S.busy)return;try{await fn();say(done)}catch(e){say(e.message);tell('That did not work',e.message)}if(!$('#files').hidden)showFiles(S.path)};
@@ -398,7 +459,7 @@ async function makeBackup(p,apps){const files=[];const walk=async d=>{let l;try{
 $('#bk').onclick=async()=>{const n=await job('Backing up',p=>makeBackup(p,$('#bkApps').checked));if(n===0)tell('Nothing to back up','There are no saved files on this Flipper yet.');else if(n)tell('Backup saved',`${n} files are in your Downloads folder.`)};
 $('#rs').onclick=()=>$('#rsF').click();
 $('#rsF').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;let add=0,skip=0;const r=await job('Restoring',async p=>{p.set('Reading the backup');let fs=await zipRead(new Uint8Array(await file.arrayBuffer()));
-  fs=fs.filter(f=>{const s=f.path.split('/');return CATS.some(c=>c.dir===s[0])&&s.length>1&&s.every(x=>x&&x!=='.'&&x!=='..'&&x===cleanName(x))});if(!fs.length)throw Error('There are no Flipper files in that .zip.');
+  fs=fs.filter(f=>{const s=f.path.split('/');return CATS.some(c=>f.path.startsWith(c.dir+'/'))&&s.every(x=>x&&x!=='.'&&x!=='..'&&x===cleanName(x))});if(!fs.length)throw Error('There are no Flipper files in that .zip.');
   const made=new Set;for(let i=0;i<fs.length;i++){const f=fs[i],to='/ext/'+f.path;p.set('Restoring '+f.path,i/fs.length);if(await S.dev.exists(to)){skip++;continue}await mkdirs(to.slice(0,to.lastIndexOf('/')),made);await S.dev.write(to,await f.data());add++}return true});
  if(r){say(`Restored ${add} files`);tell('Restore finished',`${add} files added. ${skip} were already there, so they were left alone.`)}};
 
@@ -406,7 +467,7 @@ $('#rsF').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!
 const FW={momentum:{name:'Momentum',index:'https://up.momentum-fw.dev/firmware/directory.json',host:'up.momentum-fw.dev'},official:{name:'Official',index:'https://update.flipperzero.one/firmware/directory.json',host:'update.flipperzero.one'}};
 const CH={release:'Stable','release-candidate':'Release candidate',development:'Test build'};
 let fwLoading=false;
-async function loadFw(){if(fwLoading)return;fwLoading=true;await Promise.all(Object.keys(FW).map(async k=>{if(S.fw[k]&&!S.fw[k].err)return;try{const r=await fetch(HELP?`/fw/index?src=${k}&t=${TB_TOKEN}`:FW[k].index);if(!r.ok)throw Error('Server error');const j=await r.json(),o={};for(const c of j.channels)if(CH[c.id]&&c.versions[0]){const v=c.versions[0],f=v.files.find(f=>f.type==='update_tgz'&&f.target==='f7');if(f&&new URL(f.url).host===FW[k].host&&/^[0-9a-f]{64}$/.test(f.sha256))o[c.id]={version:v.version,date:new Date(v.timestamp*1000),url:f.url,sha:f.sha256}}S.fw[k]=o}catch(e){S.fw[k]={err:true};log(FW[k].name+' version check failed: '+e.message)}}));fwLoading=false;paintFw()}
+async function loadFw(){if(fwLoading)return;fwLoading=true;await Promise.all(Object.keys(FW).map(async k=>{if(S.fw[k]&&!S.fw[k].err)return;try{const j=await getJSON(FW[k].index),o={};for(const c of j.channels)if(CH[c.id]&&c.versions[0]){const v=c.versions[0],f=v.files.find(f=>f.type==='update_tgz'&&f.target==='f7');if(f&&new URL(f.url).host===FW[k].host&&/^[0-9a-f]{64}$/.test(f.sha256))o[c.id]={version:v.version,date:new Date(v.timestamp*1000),url:f.url,sha:f.sha256}}S.fw[k]=o}catch(e){S.fw[k]={err:true};log(FW[k].name+' version check failed: '+e.message)}}));fwLoading=false;paintFw()}
 const day=d=>d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 function paintFw(){const same=(k,v)=>S.dev&&v&&S.info.firmware_version===v.version&&isMom(S.info)===(k==='momentum');
  $('#fwNow').textContent=S.dev?`Your Flipper runs ${fwName(S.info)}.`:'Plug in your Flipper to see what it runs now.';
@@ -421,8 +482,7 @@ async function install(src,ch,file){if(!S.dev||S.busy)return;const v=src&&S.fw[s
  const r=await ask({title:`Install ${label}?`,body:['It takes about 5 to 10 minutes. Your saved files stay on the SD card.',bat<25?`Battery is at ${bat}%. Keep the cable in the whole time.`:'Keep the cable in the whole time.',...(src==='momentum'?['Momentum is a community project. It can do things the official firmware blocks, so only use it on things you own and follow your local radio rules.']:[]),...(file?['Only install files from a source you trust.']:[])],yes:'Install',check:'Back up my files first'});if(!r)return;
  const ok=await job('Installing '+label,async p=>{const dev=S.dev,name=S.info.hardware_name;if(r.check)await makeBackup(p,false);let tgz;
   if(S.demo){for(const s of['Downloading','Checking the download','Copying to your Flipper','Your Flipper is installing it now'])for(let i=0;i<=10;i++){p.set(s,i/10);await sleep(60)}S.dev.mntm=src==='momentum';S.dev.fw=v?v.version:'custom';await refresh();return'done'}
-  if(file)tgz=new Uint8Array(await file.arrayBuffer());else{p.set('Downloading '+label,0);const q=await fetch(HELP?`/fw/get?src=${src}&u=${encodeURIComponent(v.url)}&t=${TB_TOKEN}`:v.url);if(!q.ok)throw Error('The download did not start. Check your internet and try again.');const len=+q.headers.get('content-length')||0,rd=q.body.getReader(),parts=[];let n=0;for(;;){const{value,done}=await rd.read();if(done)break;parts.push(value);n+=value.length;p.set('Downloading '+label,len?n/len:null)}tgz=concat(parts);
-   p.set('Checking the download');if(hex(await crypto.subtle.digest('SHA-256',tgz))!==v.sha)throw Error('The download was damaged, so nothing was installed. Try again.')}
+  if(file)tgz=new Uint8Array(await file.arrayBuffer());else{tgz=await download(v.url,p,'Downloading '+label,v.sha)}
   p.set('Unpacking');let files;try{files=tarRead(await inflate(tgz,'gzip'))}catch(e){throw Error('That firmware file could not be opened.')}
   const man=files.find(f=>/^[^\/]+\/update\.fuf$/.test(f.path));if(!man)throw Error('That is not a Flipper firmware file.');const root=man.path.split('/')[0];if(root!==cleanName(root)||root.startsWith('.'))throw Error('That firmware file has a strange name inside.');
   files=files.filter(f=>f.path.startsWith(root+'/')&&f.path.split('/').length===2&&f.path.split('/')[1]===cleanName(f.path.split('/')[1]));const total=files.reduce((a,f)=>a+f.data.length,0);if(total>S.store.free)throw Error(`The SD card needs ${size(total)} free.`);
@@ -440,6 +500,135 @@ $('#tAlert').onclick=()=>quick(()=>S.dev.alert(),'Listen for the beep');
 $('#tClock').onclick=()=>quick(()=>S.dev.clock(new Date),'Clock set to '+new Date().toLocaleTimeString());
 $('#tBoot').onclick=()=>quick(()=>S.dev.reboot(0),'Restarting your Flipper…');
 $('#tDfu').onclick=async()=>{if(await ask({title:'Restart in recovery mode?',body:['The Flipper disconnects from Tacklebox and waits for a repair tool like qFlipper. To leave recovery mode, hold Left and Back until it restarts.'],yes:'Restart in recovery mode'}))quick(()=>S.dev.reboot(1),'In recovery mode')};
+
+
+/* ---------- text files ---------- */
+const TEXT=/\.(txt|ir|sub|nfc|rfid|ibtn|fmf|js|json|conf|csv|log|md|fim|settings)$/i;
+async function edit(path,fresh){const name=path.split('/').pop();let t='';if(!fresh){try{t=str(await S.dev.read(path))}catch(e){return tell('That did not open',e.message)}}
+ const a=el('textarea',{spellcheck:'false','aria-label':'Contents of '+name});a.value=t;const b=t.includes('\r\n'),info=describe(name,t);dlg.classList.add('wide');const r=await ask({title:name,body:[...(info?[info]:[]),a],yes:'Save to Flipper',no:'Close'});dlg.classList.remove('wide');
+ if(r&&(fresh||a.value!==t.replace(/\r\n/g,'\n')))await quick(()=>S.dev.write(path,new TextEncoder().encode(b?a.value.replace(/\n/g,'\r\n'):a.value)),'Saved '+name)}
+async function newText(path){const n=await ask({title:'New text file',input:'New file.txt',yes:'Create'});if(!n)return;const p=join(path,cleanName(n));if(await S.dev.exists(p))return tell('That name is taken','Pick another name.');await mkdirs(path);edit(p,true)}
+const field=(t,k)=>{const m=new RegExp('^'+k+': *(.+)$','m').exec(t);return m&&m[1].trim()};
+const irButtons=t=>[...t.matchAll(/^name: *(.+?)\s*$/gm)].map(m=>m[1]);
+function describe(n,t){if(/\.ir$/i.test(n)){const b=irButtons(t);return b.length+' button'+(b.length===1?'':'s')+': '+b.slice(0,12).join(', ')+(b.length>12?'…':'')}
+ if(/\.sub$/i.test(n)){const f=field(t,'Frequency'),p=field(t,'Protocol');return[f&&(+f/1e6).toFixed(2)+' MHz',p].filter(Boolean).join(', ')}
+ if(/\.nfc$/i.test(n))return field(t,'Device type')||'';if(/\.rfid$/i.test(n))return field(t,'Key type')||'';return''}
+async function saveMany(paths){await job('Saving files',async p=>{const out=[],base=S.path.length+1;const w=async(f,dir)=>{if(dir){for(const i of await S.dev.list(f))await w(join(f,i.name),i.dir)}else{p.set('Copying '+f.split('/').pop());out.push({path:f.slice(base),data:await S.dev.read(f)})}};const dirs=new Set((await S.dev.list(S.path)).filter(i=>i.dir).map(i=>join(S.path,i.name)));for(const f of paths)await w(f,dirs.has(f));save(zipMake(out),`Flipper files ${stamp()}.zip`);say(`Saved ${out.length} files to your Downloads`)})}
+async function delMany(paths){if(!await ask({title:`Delete ${paths.length} item${paths.length>1?'s':''}?`,body:[paths.slice(0,6).map(p=>p.split('/').pop()).join(', ')+(paths.length>6?` and ${paths.length-6} more`:''),'Folders are deleted with everything in them. You cannot undo it.'],yes:'Delete',no:'Keep them'}))return;await job('Deleting',async p=>{let n=0;for(const f of paths){p.set('Deleting '+f.split('/').pop(),n++/paths.length);await S.dev.remove(f,true);picked.delete(f)}say(`Deleted ${n} items`)});showFiles(S.path)}
+
+/* ---------- app catalog ---------- */
+const CAT='https://catalog.flipperzero.one/api/v0';
+const A={cats:null,cat:'',q:'',sort:'updated_at',list:[],end:false,run:0,mine:false,fail:''};
+const apiOf=()=>S.dev&&!S.demo&&S.info.firmware_api_major?`${S.info.firmware_api_major}.${S.info.firmware_api_minor||0}`:'';
+const SAMPLE=[['Snake','Games','The classic. Eat, grow, do not bite yourself.'],['Stopwatch','Tools','Laps, splits and a big easy clock.'],['Metronome','Media','Keep time with clicks and buzzes.'],['Dice','Games','Roll any dice your board game needs.'],['QR maker','Tools','Turn text into a QR code on screen.'],['Temp logger','GPIO','Log a temperature sensor to the SD card.']].map(([name,c,d],i)=>({_id:'s'+i,alias:name.toLowerCase().replace(/ /g,'_'),author:'sample',category_id:c,sample:true,current_version:{_id:'v'+i,name,version:'1.0',short_description:d,screenshots:[]}}));
+const appQuery=()=>apiOf()?`&api=${apiOf()}&target=f7`:'&is_latest_release_version=true';
+async function loadCats(){if(A.cats)return;try{const j=await getJSON(CAT+'/category?limit=500');A.cats=j.map(c=>({id:c._id,name:c.name}))}catch(e){log('Catalog categories: '+e.message);if(SITE){A.cats=[...new Set(SAMPLE.map(a=>a.category_id))].map(c=>({id:c,name:c}))}}}
+async function loadApps(more){const run=++A.run;if(!more){A.list=[];A.end=false;A.fail=''}paintApps(true);await loadCats();
+ try{const j=await getJSON(`${CAT}/0/application?limit=36&offset=${A.list.length}&sort_by=${A.sort}&sort_order=${A.sort==='name'?1:-1}${appQuery()}${A.cat?'&category_id='+A.cat:''}${A.q?'&query='+encodeURIComponent(A.q):''}`);if(run!==A.run)return;A.list.push(...j.filter(a=>a&&a.current_version&&/^[a-z0-9_-]+$/i.test(a.alias)));A.end=j.length<36}
+ catch(e){if(run!==A.run)return;A.end=true;if(SITE&&!more){A.list=SAMPLE.filter(a=>(!A.cat||a.category_id===A.cat)&&a.current_version.name.toLowerCase().includes(A.q.toLowerCase()))}else A.fail='The catalog did not load. Check your internet and try again.';log('Catalog: '+e.message)}paintApps()}
+async function loadMine(){if(!S.dev||S.apps||S.busy)return;const d=S.dev,m={};try{const l=await d.list('/ext/apps_manifests').catch(e=>{if(e.code===7)return[];throw e});for(const f of l)if(/\.fim$/.test(f.name)){const t=str(await d.read('/ext/apps_manifests/'+f.name));const id=field(t,'UID');if(id)m[id]={id,alias:f.name.slice(0,-4),name:field(t,'Full Name')||f.name,ver:field(t,'Version UID'),api:field(t,'Version Build API'),path:field(t,'Path')}}if(S.dev===d){S.apps=m;checkUpdates();paintApps()}}catch(e){log('Installed apps: '+e.message)}}
+async function checkUpdates(){const m=S.apps,ids=Object.keys(m||{});if(!ids.length||S.demo)return;try{for(let i=0;i<ids.length;i+=100){const j=await getJSON(CAT+'/1/application',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({limit:100,applications:ids.slice(i,i+100),...(apiOf()?{api:apiOf(),target:'f7'}:{is_latest_release_version:true})})});for(const a of j)if(m[a._id]){m[a._id].app=a;m[a._id].update=a.current_version._id!==m[a._id].ver||(apiOf()&&m[a._id].api&&m[a._id].api.split('.')[0]!==apiOf().split('.')[0])}}paintApps()}catch(e){log('App updates: '+e.message)}}
+const catName=id=>{const c=(A.cats||[]).find(c=>c.id===id);return c?c.name:''};
+const img=(u,a,c)=>{const ok=/^https:\/\/(catalog\.flipperzero\.one|up\.momentum-fw\.dev)\//.test(u||'');const i=el('img',{class:c,alt:a,loading:'lazy',src:ok?u:null});i.onerror=()=>i.replaceWith(el('span',{class:c+' blank','aria-hidden':'true'},(a||'?')[0]));return ok?i:el('span',{class:c+' blank','aria-hidden':'true'},(a||'?')[0])};
+function appBtn(a){const m=S.apps&&S.apps[a._id];if(!m)return el('button',{class:'main',disabled:!S.dev,'aria-label':'Install '+a.current_version.name,onclick:e=>{e.stopPropagation();installApps([a])}},'Install');return m.update?el('button',{class:'main','aria-label':'Update '+a.current_version.name,onclick:e=>{e.stopPropagation();installApps([m.app])}},'Update'):el('button',{'aria-label':'Open '+a.current_version.name,onclick:e=>{e.stopPropagation();openApp(m.path,m.name)}},'Open')}
+function paintApps(loading){const ups=Object.values(S.apps||{}).filter(m=>m.update&&m.app);$('#aMine').textContent='Installed'+(S.apps?` (${Object.keys(S.apps).length})`:'');$('#aAll').setAttribute('aria-pressed',!A.mine);$('#aMine').setAttribute('aria-pressed',A.mine);$('#aBar').hidden=$('#aChips').hidden=A.mine;$('#aUp').hidden=!ups.length;$('#aUp').textContent=`Update all (${ups.length})`;$('#aUp').onclick=()=>installApps(ups.map(m=>m.app));
+ const g=$('#aGrid'),more=$('#aMore');more.hidden=true;
+ if(A.mine){g.className='list';const l=Object.values(S.apps||{}).sort((a,b)=>a.name.localeCompare(b.name));g.replaceChildren(...(l.length?l.map(m=>el('li',{},el('div',{class:'grow'},m.name,el('span',{class:'sub'},m.update?'Update ready':'Up to date')),m.update&&m.app?el('button',{class:'main','aria-label':'Update '+m.name,onclick:()=>installApps([m.app])},'Update'):null,el('button',{class:'quiet','aria-label':'Open '+m.name,onclick:()=>openApp(m.path,m.name)},'Open'),el('button',{class:'quiet','aria-label':'Remove '+m.name,onclick:()=>removeApp(m)},'Remove'))):[el('li',{},!S.dev?'Plug in your Flipper to see its apps.':S.apps?'No catalog apps yet. Apps that came with your firmware are in Files.':'Reading your apps…')]));return}
+ g.className='grid';$('#aChips').replaceChildren(...[{id:'',name:'All'},...(A.cats||[])].map(c=>el('button',{class:'chip','aria-pressed':A.cat===c.id,onclick:()=>{A.cat=c.id;loadApps()}},c.name)));
+ g.replaceChildren(...(A.list.length?A.list.map(a=>{const v=a.current_version;return el('li',{class:'card'},el('div',{class:'cardTop'},img(v.icon_uri,v.name,'icon'),el('div',{class:'grow'},el('button',{class:'open name',onclick:()=>appInfo(a)},v.name),el('span',{class:'sub'},[catName(a.category_id),a.sample?'Sample':a.author].filter(Boolean).join(' by ')))),el('p',{},v.short_description||''),appBtn(a))}):[el('li',{class:'msg'},loading?'Loading the catalog…':A.fail||'No apps match that. Try another word.')]));more.hidden=A.end||loading||!A.list.length;if(A.fail)g.append(el('li',{},el('button',{onclick:()=>loadApps()},'Try again')))}
+async function appInfo(a){const v=a.current_version;let d=null;if(!a.sample)d=await getJSON(`${CAT}/application/${a._id}?x=1${appQuery()}`).catch(()=>null);const f=d&&d.current_version||v;const src=f.links&&f.links.source_code&&f.links.source_code.uri;dlg.classList.add('wide');lockDlg=false;
+ const plain=t=>(t||'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/^#+ */gm,'').replace(/[*_`]{1,3}/g,'').trim();
+ dlg.replaceChildren(el('div',{class:'cardTop'},img(v.icon_uri,v.name,'icon big'),el('div',{class:'grow'},el('h2',{},v.name),el('span',{class:'sub'},`Version ${v.version}, by ${a.author}`))),el('div',{class:'shots'},...(v.screenshots||[]).map((s,i)=>img(s,v.name+' screenshot '+(i+1),'shot'))),el('div',{class:'long'},plain(f.description)||v.short_description||''),f.changelog?el('details',{},el('summary',{},'What changed'),el('div',{class:'long'},plain(f.changelog))):null,el('div',{class:'row'},/^https:\/\//.test(src||'')?el('a',{class:'px',href:src,target:'_blank',rel:'noopener'},'Source code'):null,el('button',{onclick:()=>dlg.close()},'Close'),(()=>{const b=appBtn(a);b.addEventListener('click',()=>{},{once:true});const g=b.onclick;return b})()));
+ dlg.onclose=()=>dlg.classList.remove('wide');dlg.showModal()}
+async function installApps(list){if(dlg.open)dlg.close();dlg.classList.remove('wide');await job(list.length>1?`Installing ${list.length} apps`:'Installing '+list[0].current_version.name,async p=>{await loadCats();const made=new Set;let n=0;
+  for(const a of list){const v=a.current_version,cat=cleanName(catName(a.category_id)||'Tools'),dir='/ext/apps/'+cat,path=`${dir}/${a.alias}.fap`;let fap,icon='';
+   if(a.sample){fap=new Uint8Array(900);p.set('Downloading '+v.name,.4);await sleep(400)}else{const q=await net(`${CAT}/application/version/${v._id}/build/compatible?target=f7&api=${apiOf()||v.current_build&&v.current_build.sdk&&v.current_build.sdk.api}`);if(!q.ok)throw Error(v.name+' has no version for your firmware yet. Update your firmware, or try again later.');p.set('Downloading '+v.name,n/list.length);fap=new Uint8Array(await q.arrayBuffer());if(fap[0]!==0x7f||fap[1]!==0x45)throw Error('The download for '+v.name+' was not a Flipper app.');
+    try{const i=await net(v.icon_uri);if(i.ok)icon=btoa(String.fromCharCode(...new Uint8Array(await i.arrayBuffer())))}catch(e){}}
+   await mkdirs(dir,made);await mkdirs('/ext/apps_manifests',made);await S.dev.write(path,fap,x=>p.set('Copying '+v.name,(n+x/fap.length)/list.length));
+   const old=S.apps&&S.apps[a._id];if(old&&old.path&&old.path!==path&&/^\/ext\/apps\/[^/]+\/[^/]+\.fap$/.test(old.path))await S.dev.remove(old.path).catch(()=>{});
+   const api=apiOf()||v.current_build&&v.current_build.sdk&&v.current_build.sdk.api||'';await S.dev.write(`/ext/apps_manifests/${a.alias}.fim`,new TextEncoder().encode(`Filetype: Flipper Application Installation Manifest\nVersion: 1\nFull Name: ${v.name.replace(/[\r\n]/g,' ')}\nIcon: ${icon}\nVersion Build API: ${api}\nUID: ${a._id}\nVersion UID: ${v._id}\nPath: ${path}`));
+   (S.apps=S.apps||{})[a._id]={id:a._id,alias:a.alias,name:v.name,ver:v._id,api,path,app:a};n++}say(n>1?n+' apps installed':list[0].current_version.name+' is installed')});paintApps()}
+async function removeApp(m){if(!await ask({title:`Remove ${m.name}?`,body:['This deletes the app from your Flipper. Its saved data stays, and you can install it again any time.'],yes:'Remove',no:'Keep it'}))return;await quick(async()=>{if(!/^\/ext\/apps\/[^/]+\/[^/]+\.fap$/.test(m.path||''))throw Error('This app has an unusual location. Delete it from Files instead.');await S.dev.remove(m.path).catch(e=>{if(e.code!==7)throw e});await S.dev.remove(`/ext/apps_manifests/${m.alias}.fim`);delete S.apps[m.id]},'Removed '+m.name);paintApps()}
+const openApp=(path,name)=>quick(async()=>{await S.dev.launch(path);go('home')},name+' is open on your Flipper');
+let aT;$('#aQ').oninput=e=>{clearTimeout(aT);aT=setTimeout(()=>{A.q=e.target.value.trim();loadApps()},350)};$('#aSort').onchange=e=>{A.sort=e.target.value;loadApps()};$('#aMore').onclick=()=>loadApps(true);$('#aAll').onclick=()=>{A.mine=false;paintApps()};$('#aMine').onclick=()=>{A.mine=true;loadMine();paintApps()};
+PAGES.apps=()=>{if(!A.list.length)loadApps();loadMine();paintApps(!A.list.length)};let aWas=null;PAINT.push(()=>{if(S.dev!==aWas){aWas=S.dev;if(!$('#apps').hidden)PAGES.apps()}});
+
+/* ---------- themes ---------- */
+const T={list:null,q:'',fail:''};
+const SAMPLET=[['Deep sea','Bubbles, kelp and a very old fish'],['Arcade','Chunky icons and a coin slot'],['Night bus','City lights rolling past the window']].map(([name,description],i)=>({id:'t'+i,name,description,author:'Sample',sample:true,preview_urls:[],files:[],stats:{folders:[name]}}));
+PAGES.themes=async()=>{if(S.dev&&!S.packs&&!S.busy)S.dev.list('/ext/asset_packs').then(l=>{S.packs=new Set(l.filter(i=>i.dir).map(i=>i.name));paintThemes()}).catch(()=>{S.packs=new Set});if(!T.list){paintThemes();try{T.list=(await getJSON('https://up.momentum-fw.dev/asset-packs/directory.json')).packs.filter(p=>/^[a-z0-9._-]+$/i.test(p.id));T.fail=''}catch(e){log('Themes: '+e.message);if(SITE)T.list=SAMPLET;else T.fail='Themes did not load. Check your internet and open this page again.'}}paintThemes()};
+function paintThemes(){$('#tNote').hidden=!S.dev||isMom(S.info);const l=(T.list||[]).filter(p=>(p.name+p.author+p.description).toLowerCase().includes(T.q));$('#tGrid').replaceChildren(...(l.length?l.map(p=>{const on=S.packs&&(p.stats.folders||[]).some(f=>S.packs.has(f));return el('li',{class:'card'},img(p.preview_urls[0],p.name,'shot'),el('h2',{},p.name),el('span',{class:'sub'},'by '+p.author),el('p',{},p.description),on?el('button',{'aria-label':'Remove '+p.name,onclick:()=>removeTheme(p)},'Remove'):el('button',{class:'main',disabled:!S.dev,'aria-label':'Install '+p.name,onclick:()=>addTheme(p)},'Install'))}):[el('li',{class:'msg'},T.fail||(T.list?'No themes match that.':'Loading themes…'))]))}
+$('#tQ').oninput=e=>{T.q=e.target.value.toLowerCase();paintThemes()};PAINT.push(()=>{if(!$('#themes').hidden)PAGES.themes()});
+async function addTheme(p){const ok=await job('Installing '+p.name,async pr=>{if(p.sample){pr.set('Installing',.5);await sleep(500);await mkdirs('/ext/asset_packs/'+p.stats.folders[0])}else{const f=p.files.find(f=>f.type==='pack_targz');if(!f||!f.url.startsWith('https://up.momentum-fw.dev/'))throw Error('This theme has no download.');const b=await download(f.url,pr,'Downloading '+p.name,f.sha256);const names=tarRead(await inflate(b,'gzip')).map(x=>x.path);if(!names.length||names.some(n=>n.startsWith('/')||n.split('/').includes('..')))throw Error('This theme file looks wrong, so it was not installed.');
+   await mkdirs('/ext/asset_packs/.manifests');await mkdirs('/ext/.tmp/tacklebox');const tmp='/ext/.tmp/tacklebox/'+p.id+'.tar.gz';await S.dev.write(tmp,b,x=>pr.set('Copying to your Flipper',x/b.length));pr.set('Unpacking on your Flipper. This can take a minute');await S.dev.untar(tmp,'/ext/asset_packs');await S.dev.remove(tmp).catch(()=>{});await S.dev.write(`/ext/asset_packs/.manifests/${p.id}.pack`,new TextEncoder().encode(JSON.stringify({sha256:f.sha256,folders:p.stats.folders})))}S.packs=null;return true});
+ if(ok){say(p.name+' is installed');PAGES.themes();tell(p.name+' is installed','To turn it on, open Momentum Settings on your Flipper, then Interface, Graphics, and pick it under Asset Pack.')}}
+async function removeTheme(p){if(!await ask({title:`Remove ${p.name}?`,body:['This deletes the theme from your Flipper. You can install it again any time.'],yes:'Remove',no:'Keep it'}))return;await job('Removing '+p.name,async()=>{for(const f of p.stats.folders)if(f&&!/[\/\\]|^\.+$/.test(f))await S.dev.remove('/ext/asset_packs/'+f,true).catch(e=>{if(e.code!==7)throw e});await S.dev.remove(`/ext/asset_packs/.manifests/${p.id}.pack`).catch(()=>{});say('Removed '+p.name)});S.packs=null;PAGES.themes()}
+
+/* ---------- remotes ---------- */
+const R={all:null,cat:'TVs',q:'',fail:''},IRDB='Lucaslhm/Flipper-IRDB';
+PAGES.remotes=async()=>{if(!R.all){paintRemotes();try{const j=await getJSON(`https://api.github.com/repos/${IRDB}/git/trees/main?recursive=1`);R.all=j.tree.filter(f=>f.type==='blob'&&/\.ir$/i.test(f.path)&&!/^[._]/.test(f.path)&&f.path.includes('/')).map(f=>f.path);R.fail=''}catch(e){log('Remotes: '+e.message);if(SITE)R.all=['TVs/Sample/Living_room_TV.ir','TVs/Sample/Bedroom_TV.ir','Fans/Sample/Desk_fan.ir','ACs/Sample/Window_AC.ir'];else R.fail='The remote library did not load. GitHub allows about 60 checks an hour, so try again later.'}}paintRemotes()};
+const nice=s=>s.replace(/\.ir$/i,'').replace(/_/g,' ');
+function paintRemotes(){const cats=[...new Set((R.all||[]).map(p=>p.split('/')[0]))].sort(),s=$('#rCat');if(s.options.length!==cats.length+1){s.replaceChildren(el('option',{value:''},'Everything'),...cats.map(c=>el('option',{value:c},nice(c))));s.value=cats.includes(R.cat)?R.cat:R.cat=''}
+ const w=R.q.split(/\s+/).filter(Boolean),l=(R.all||[]).filter(p=>(!R.cat||p.startsWith(R.cat+'/'))&&w.every(x=>nice(p).toLowerCase().includes(x)));$('#rCount').textContent=R.all?`${l.length.toLocaleString()} remote${l.length===1?'':'s'}`+(l.length>120?'. Showing the first 120, so search to narrow it down.':''):'';
+ $('#rList').replaceChildren(...(l.length?l.slice(0,120).map(p=>{const q=p.split('/');return el('li',{},el('div',{class:'grow'},nice(q.at(-1)),el('span',{class:'sub'},q.slice(0,-1).map(nice).join(', '))),el('button',{class:'quiet','aria-label':'Look at '+nice(p),onclick:()=>peek(p)},'Look'),el('button',{disabled:!S.dev,'aria-label':'Add '+nice(p),onclick:()=>addRemote(p)},'Add'))}):[el('li',{},R.fail||(R.all?'Nothing matches. Try just the brand name.':'Loading the remote library…'))]))}
+const getRemote=async p=>{if(SITE&&p.includes('/Sample/'))return new TextEncoder().encode('Filetype: IR signals file\nVersion: 1\nname: Power\nname: Up\nname: Down\n');const r=await net(`https://raw.githubusercontent.com/${IRDB}/main/${p.split('/').map(encodeURIComponent).join('/')}`);if(!r.ok)throw Error('That remote did not download. Try again.');return new Uint8Array(await r.arrayBuffer())};
+async function peek(p){try{const b=irButtons(str(await getRemote(p)));if(await ask({title:nice(p.split('/').pop()),body:[`${b.length} buttons`,el('div',{class:'keys'},...b.slice(0,80).map(x=>el('span',{class:'keycap'},nice(x))))],yes:'Add to Flipper',no:'Close'}))addRemote(p)}catch(e){tell('That did not work',e.message)}}
+const addRemote=p=>quick(async()=>{const b=await getRemote(p);await mkdirs('/ext/infrared');const q=p.split('/'),n=q.length>2&&!q.at(-1).toLowerCase().includes(q[1].toLowerCase())?q[1]+'_'+q.at(-1):q.at(-1);await S.dev.write(await freeName('/ext/infrared/'+cleanName(n)),b)},nice(p.split('/').pop())+' added. Find it under Infrared, Saved remotes');
+$('#rQ').oninput=e=>{R.q=e.target.value.toLowerCase();paintRemotes()};$('#rCat').onchange=e=>{R.cat=e.target.value;paintRemotes()};PAINT.push(()=>{if(!$('#remotes').hidden)paintRemotes()});
+async function useRemote(path){let b;try{b=irButtons(str(await S.dev.read(path)));if(!b.length)throw Error('This file has no buttons in it.');await S.dev.launch('Infrared','RPC');await sleep(500);await S.dev.loadFile(path)}catch(e){S.dev&&S.dev.exitApp().catch(()=>{});return tell('The remote did not start',e.message)}
+ const st=el('p',{class:'sub',role:'status'},'Point the top of your Flipper at the device.');let busy=false;dlg.classList.add('wide');await ask({title:nice(path.split('/').pop()),body:[st,el('div',{class:'keys'},...[...new Set(b)].map(x=>el('button',{onclick:async()=>{if(busy||!S.dev)return;busy=true;try{await S.dev.press(x);await sleep(180);await S.dev.release();st.textContent='Sent '+nice(x)}catch(e){st.textContent=e.message}busy=false}},nice(x))))],yes:'Done',no:null});dlg.classList.remove('wide');S.dev&&S.dev.exitApp().catch(()=>{})}
+
+/* ---------- studio ---------- */
+const pc=$('#paint'),px=pc.getContext('2d',{willReadFrequently:true}),P={bits:new Uint8Array(8192),pen:1,size:1,undo:[],live:false};
+function drawP(){const im=px.createImageData(128,64);for(let i=0;i<8192;i++){const o=P.bits[i];im.data.set([o?0:LC[0],o?0:LC[1],o?0:LC[2],255],i*4)}px.putImageData(im,0,0)}
+const packP=()=>{const b=new Uint8Array(1024);for(let i=0;i<8192;i++)if(P.bits[i])b[(i>>10)*128+i%128]|=1<<((i>>7)&7);return b};
+const markP=()=>{P.undo.push(P.bits.slice());if(P.undo.length>60)P.undo.shift()};
+let liveT;async function pushP(){if(!P.live||!S.dev)return;clearTimeout(liveT);liveT=setTimeout(()=>{const d=S.dev;if(d&&P.live)(d.frameOut?d.frameOut(packP()):d.show(packP())).catch(()=>{})},120)}
+Flipper.prototype.frameOut=function(b){return this.lock(()=>this.link.write(this.frame(0,22,[[1,b]])))};
+let lastP=null;const dot=(x,y)=>{const r=P.size;for(let a=0;a<r;a++)for(let b=0;b<r;b++){const X=x+a-(r>>1),Y=y+b-(r>>1);if(X>=0&&X<128&&Y>=0&&Y<64)P.bits[Y*128+X]=P.pen}};
+const atP=e=>{const r=pc.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*128),Math.floor((e.clientY-r.top)/r.height*64)]};
+const lineP=(a,b)=>{const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),1);for(let i=0;i<=n;i++)dot(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n));drawP();pushP()};
+pc.onpointerdown=e=>{pc.setPointerCapture(e.pointerId);markP();lastP=atP(e);lineP(lastP,lastP)};pc.onpointermove=e=>{if(lastP){const p=atP(e);lineP(lastP,p);lastP=p}};pc.onpointerup=pc.onpointercancel=()=>lastP=null;
+const changeP=f=>{markP();f();drawP();pushP()};
+$('#pPen').onclick=()=>{P.pen=1;penP()};$('#pErase').onclick=()=>{P.pen=0;penP()};const penP=()=>{$('#pPen').setAttribute('aria-pressed',!!P.pen);$('#pErase').setAttribute('aria-pressed',!P.pen)};
+$('#pSize').onchange=e=>P.size=+e.target.value;$('#pUndo').onclick=()=>{if(P.undo.length){P.bits=P.undo.pop();drawP();pushP()}};$('#pClear').onclick=()=>changeP(()=>P.bits.fill(0));$('#pInv').onclick=()=>changeP(()=>P.bits=P.bits.map(b=>1-b));
+$('#pGrab').onclick=()=>{if(lastFrame)changeP(()=>{for(let i=0;i<8192;i++)P.bits[i]=lastFrame[(i>>10)*128+i%128]>>((i>>7)&7)&1})};
+$('#pText').onclick=async()=>{const t=await ask({title:'Add text',input:'Hello!',yes:'Add text'});if(!t)return;changeP(()=>{const c=el('canvas',{width:128,height:64}),x=c.getContext('2d');let s=40;do x.font=(s-=2)+'px Pixel';while(x.measureText(t).width>124&&s>10);x.textAlign='center';x.textBaseline='middle';x.fillText(t,64,33);const d=x.getImageData(0,0,128,64).data;for(let i=0;i<8192;i++)if(d[i*4+3]>120)P.bits[i]=P.pen})};
+$('#pImg').onclick=()=>$('#pImgF').click();$('#pImgF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=await createImageBitmap(f)}catch(x){return tell('That is not a picture','Pick a PNG, JPG, GIF or WebP.')}changeP(()=>{const c=el('canvas',{width:128,height:64}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,64);const k=Math.min(128/b.width,64/b.height);x.drawImage(b,(128-b.width*k)/2,(64-b.height*k)/2,b.width*k,b.height*k);const d=x.getImageData(0,0,128,64).data,g=new Float32Array(8192);for(let i=0;i<8192;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  for(let i=0;i<8192;i++){const n=g[i]<128?0:255,q=g[i]-n,X=i%128;P.bits[i]=n?0:1;if(X<127)g[i+1]+=q*7/16;if(i+128<8192){if(X)g[i+127]+=q*3/16;g[i+128]+=q*5/16;if(X<127)g[i+129]+=q/16}}})};
+$('#pSave').onclick=()=>{const c=el('canvas',{width:128,height:64}),x=c.getContext('2d'),im=x.createImageData(128,64);for(let i=0;i<8192;i++)im.data.set(P.bits[i]?[0,0,0,255]:[255,255,255,255],i*4);x.putImageData(im,0,0);c.toBlob(b=>{save(b,`Drawing ${stamp()}.png`);say('Drawing saved to your Downloads')})};
+$('#pLive').onclick=async()=>{if(P.live){P.live=false;await quick(()=>S.dev?S.dev.unshow():0,'Your Flipper is back to normal')}else await quick(async()=>{await S.dev.show(packP());P.live=true},'Your drawing is on the Flipper. Keep drawing and it follows along');paint()};
+PAINT.push(()=>{if(!S.dev)P.live=false;$('#pLive').disabled=!S.dev;$('#pGrab').disabled=!S.dev;$('#pLive').textContent=P.live?'Stop showing':'Show on Flipper';$('#nSend').disabled=!S.dev;$('#rec').disabled=!S.dev});
+/* tunes: Flipper Music Format */
+const TUNES={'Tide song':[120,8,5,'C, E, G, C6, B, G, E, 4P, A4, C, E, A, G, E, 4C'],'Lure':[150,8,5,'E, P, E, G, 4A, P, G, E, D, 4C, P, E, G, 4A6, P, 2G'],'Ready':[180,16,6,'C, E, G, 8C7']};
+const NOTE=/^(\d*)([A-GP])(#?)(\d?)(\.*)$/i;
+const parseN=()=>{const bpm=+$('#nBpm').value||120,d=+$('#nDur').value||8,o=+$('#nOct').value||5;return $('#nNotes').value.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const m=NOTE.exec(s);if(!m)throw Error(`“${s}” is not a note. Use letters A to G, or P for a pause, like 8C#5.`);let len=240/bpm/(+m[1]||d);let k=len/2;for(const _ of m[5]){len+=k;k/=2}const n='C D EF G A B'.indexOf(m[2].toUpperCase());return{len,hz:/p/i.test(m[2])?0:440*2**((n+(m[3]?1:0)-9)/12+(+(m[4]||o)-4))}})};
+$('#nPick').replaceChildren(...Object.keys(TUNES).map(k=>el('option',{},k)));$('#nPick').onchange=()=>{const t=TUNES[$('#nPick').value];$('#nBpm').value=t[0];$('#nDur').value=t[1];$('#nOct').value=t[2];$('#nNotes').value=t[3]};$('#nPick').onchange();
+let ac;$('#nPlay').onclick=()=>{if(ac){ac.close();ac=null;$('#nPlay').textContent='Play here';return}let n;try{n=parseN()}catch(e){return tell('Check your notes',e.message)}ac=new AudioContext;let t=ac.currentTime+.05;const g=ac.createGain();g.gain.value=.08;g.connect(ac.destination);let last;for(const x of n){if(x.hz){const o=ac.createOscillator();o.type='square';o.frequency.value=x.hz;o.connect(g);o.start(t);o.stop(t+x.len*.92);last=o}t+=x.len}$('#nPlay').textContent='Stop';if(last)last.onended=()=>{if(ac){ac.close();ac=null}$('#nPlay').textContent='Play here'}};
+$('#nSend').onclick=async()=>{try{parseN()}catch(e){return tell('Check your notes',e.message)}const n=await ask({title:'Name your tune',input:$('#nPick').value,yes:'Send to Flipper'});if(n)quick(async()=>{await mkdirs('/ext/apps_data/music_player');const v=x=>$(x).value;await S.dev.write(await freeName('/ext/apps_data/music_player/'+cleanName(n)+'.fmf'),new TextEncoder().encode(`Filetype: Flipper Music Format\nVersion: 0\nBPM: ${+v('#nBpm')||120}\nDuration: ${+v('#nDur')||8}\nOctave: ${+v('#nOct')||5}\nNotes: ${v('#nNotes').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).join(', ')}\n`))},n+' sent. Open it with the Music Player app')};
+/* screen recording */
+let rec=null;$('#rec').onclick=()=>{if(rec){rec.stop();return}const c=el('canvas',{width:1024,height:512}),x=c.getContext('2d');x.imageSmoothingEnabled=false;const iv=setInterval(()=>{x.fillStyle='#000';x.fillRect(0,0,1024,512);const k=Math.min(1024/lcd.width,512/lcd.height);x.drawImage(lcd,(1024-lcd.width*k)/2,(512-lcd.height*k)/2,lcd.width*k,lcd.height*k)},50);const parts=[];rec=new MediaRecorder(c.captureStream(20),{mimeType:'video/webm',videoBitsPerSecond:4e6});rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{clearInterval(iv);rec=null;$('#rec').textContent='Record screen';save(new Blob(parts,{type:'video/webm'}),`Flipper recording ${stamp()}.webm`);say('Recording saved to your Downloads')};rec.start(500);$('#rec').textContent='Stop recording';say('Recording your Flipper screen')};
+$('#full').onclick=()=>{const f=$('#stage');document.fullscreenElement?document.exitFullscreen():f.requestFullscreen().catch(()=>{})};
+
+/* ---------- command line and storage ---------- */
+const term=$('#term'),hist=[];let hp=0;
+$('#cliB').onclick=async()=>{if(!S.dev||S.busy)return;if(S.cli){S.cli=false;$('#cli').hidden=true;$('#cliB').textContent='Open command line';if(S.demo)return;const l=link;say('Closing the command line…');if(HELP){detach();ws.send('{"t":"reset"}')}else if(l&&l.close){const p=l.port;link=null;detach();await l.close();setTimeout(()=>useSerial(p),600)}return}
+ S.cli=true;$('#cli').hidden=false;term.textContent='';$('#cliB').textContent='Close command line';await S.dev.cli(t=>{t=t.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'').replace(/\r/g,'').replace(/\x07/g,'');for(const c of t){if(c==='\b')term.textContent=term.textContent.slice(0,-1);else term.append(c)}if(term.textContent.length>60000)term.textContent=term.textContent.slice(-40000);term.normalize();term.scrollTop=term.scrollHeight});$('#cliI').focus()};
+$('#cliI').onkeydown=e=>{const i=e.target;if(e.key==='Enter'){hist.push(i.value);hp=hist.length;S.cli&&S.dev&&S.dev.type(i.value+'\r').catch(x=>say(x.message));i.value=''}else if(e.key==='ArrowUp'&&hp){i.value=hist[--hp]||'';e.preventDefault()}else if(e.key==='ArrowDown'){i.value=hist[++hp]||'';hp=Math.min(hp,hist.length)}else if(e.key==='c'&&e.ctrlKey&&!getSelection().toString())S.dev&&S.dev.type('\x03')};
+PAINT.push(()=>{$('#cliB').disabled=!S.dev;$('#duB').disabled=!S.dev;if(!S.cli){$('#cli').hidden=true;$('#cliB').textContent='Open command line'}});
+$('#duB').onclick=()=>job('Measuring your SD card',async p=>{const out=[];const w=async d=>{let n=0;for(const i of await S.dev.list(d).catch(()=>[]))n+=i.dir?await w(join(d,i.name)):i.size;return n};for(const i of await S.dev.list('/ext'))if(i.dir){p.set('Measuring '+i.name);out.push([i.name,await w('/ext/'+i.name)])}out.sort((a,b)=>b[1]-a[1]);const m=Math.max(1,...out.map(o=>o[1]));$('#du').replaceChildren(...out.slice(0,14).map(([n,b])=>el('div',{class:'du'},el('span',{},n),el('i',{style:`width:${b/m*100}%`}),el('b',{},size(b)))))});
+
+/* ---------- look, window, quick search ---------- */
+const LOOKS={Orange:['#ff8b29','#ffb066','#ffdcbc','#c98a55','#6b3410','#2b1303','#150900'],Violet:['#a98bff','#c9b6ff','#e6deff','#9a86cf','#43318a','#1c1240','#0d0820'],Green:['#7dff6b','#b0ffa3','#dcffd6','#6fb865','#235c1b','#0d2b08','#061504'],Ice:['#6fd6ff','#aee8ff','#dcf5ff','#6ba5bd','#1c5268','#08252f','#041217'],Paper:['#f2f2ea','#ffffff','#f2f2ea','#a5a59c','#55554f','#22221f','#0f0f0e']};
+function look(n){const c=LOOKS[n]||LOOKS.Orange;['--o','--hot','--text','--dim','--line','--fill','--deep'].forEach((k,i)=>document.documentElement.style.setProperty(k,c[i]));LC=[1,3,5].map(i=>parseInt(c[0].slice(i,i+2),16));pref('look',n);$$('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===n));const l=$('#logo');l.width=24;fish(l.getContext('2d'),0,0,1,c[0],'#000',true);idle();drawP();if(S.dev&&lastFrame)frame(lastFrame,0)}
+$('#looks').replaceChildren(...Object.keys(LOOKS).map(n=>el('button',{class:'chip',onclick:()=>look(n)},n)));
+const ICONS={home:'0000000000|0111111110|0100001010|0101101110|0101101010|0100001110|0111111110|0010000100|0000000000',apps:'0000000000|0111001110|0101001010|0111001110|0000000000|0111001110|0101001010|0111001110|0000000000',themes:'0001100000|0010010000|0100111100|0100100010|0100100001|0011100001|0000100010|0000111100|0000000000',remotes:'0011111100|0010000100|0010110100|0010000100|0010100100|0010010100|0010100100|0011111100|0000000000',import:'0000110000|0000110000|0000110000|0011111100|0001111000|0000110000|0100000010|0111111110|0000000000',files:'0111000000|0100111110|0100000010|0111111110|0100000010|0100000010|0100000010|0111111110|0000000000',studio:'0000000110|0000001111|0000011110|0000111100|0001111000|0011110000|0010100000|0111000000|0000000000',firmware:'0010100100|0111111110|0010000100|0110110110|0010110100|0110000110|0011111100|0010100100|0000000000',backup:'0111111100|0101001010|0101111010|0100000010|0101111010|0101001010|0101001010|0111111110|0000000000',tools:'0001100100|0011001100|0011011110|0001111100|0001110000|0011100000|0111000000|0110000000|0000000000'};
+$$('nav [data-go]').forEach(b=>{const g=ICONS[b.dataset.go].split('|');b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 10 9" aria-hidden="true">${g.map((r,y)=>[...r].map((c,x)=>c==='1'?`<rect x="${x}" y="${y}" width="1.03" height="1.03"/>`:'').join('')).join('')}</svg>`)});
+if(window.shell){document.body.classList.add('shell');$('#wMin').onclick=()=>shell.min();$('#wMax').onclick=()=>shell.max();$('#wClose').onclick=()=>shell.close()}
+const CMD=[...$$('nav [data-go]').map(b=>[b.textContent.trim(),()=>go(b.dataset.go)]),['Install Momentum',()=>go('firmware')],['Update firmware',()=>go('firmware')],['Ring my Flipper',()=>{go('tools');$('#tAlert').click()}],['Set the clock',()=>{go('tools');$('#tClock').click()}],['Save screenshot',()=>{go('home');$('#shot').click()}],['Back up my files',()=>{go('backup');$('#bk').click()}],['Draw on the Flipper screen',()=>go('studio')],['Make a tune',()=>go('studio')],['TV remotes',()=>go('remotes')],...CATS.map(c=>[c.name+' files',()=>{S.path='/ext/'+c.dir;go('files')}])];
+function finder(){if(dlg.open)return;const i=el('input',{type:'text',placeholder:'What do you want to do?','aria-label':'Search Tacklebox'}),l=el('ul',{class:'list'});let hit=[];const d=()=>{const q=i.value.toLowerCase();hit=CMD.filter(c=>c[0].toLowerCase().includes(q)).slice(0,8);if(q)hit.push([`Search apps for “${i.value}”`,()=>{A.q=i.value;$('#aQ').value=i.value;A.mine=false;A.list=[];go('apps')}]);l.replaceChildren(...hit.map(h=>el('li',{},el('button',{class:'open grow',onclick:()=>{dlg.close();h[1]()}},h[0]))))};i.oninput=d;i.onkeydown=e=>{if(e.key==='Enter'&&hit[0]){e.preventDefault();e.stopPropagation();dlg.close();hit[0][1]()}};lockDlg=false;dlg.onclose=null;dlg.replaceChildren(i,l);d();dlg.showModal();i.focus()}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();finder()}});$('#find').onclick=finder;
+penP();look(pref('look')||'Orange');if(SITE&&location.hash==='#try')document.fonts.load('20px Pixel').then(()=>attach(new Demo,true));
 
 adv();go('home');paint();document.fonts.ready.then(idle);document.fonts.load('20px Pixel').then(idle);
 if(HELP)helper();else{say(navigator.serial?'Press Connect to find your Flipper':'Open this page in Chrome or Edge to use USB');if(navigator.serial){navigator.serial.addEventListener('connect',()=>setTimeout(autoSerial,700));autoSerial()}}

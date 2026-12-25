@@ -1,11 +1,11 @@
-import os,pty,sys,tty,hashlib,threading,time,select
+import io,tarfile,os,pty,sys,tty,hashlib,threading,time,select
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'pb'))
 import flipper_pb2 as F, storage_pb2 as S
 from google.protobuf.internal.decoder import _DecodeVarint32
 from google.protobuf.internal.encoder import _VarintBytes
 class Mock:
   def __init__(s,portfile):
-    s.pf=portfile;s.fs={'/ext':None,'/ext/subghz':None,'/ext/infrared':None,'/ext/infrared/tv.ir':b'TV'*3000,'/ext/nfc':None};s.fw='1.5.1';s.fork='Official';s.keys=[];s.clock=None;s.alerts=0;s.updated=None;s.corrupt=0;s.sessions=0
+    s.pf=portfile;s.fs={'/ext':None,'/ext/subghz':None,'/ext/infrared':None,'/ext/infrared/tv.ir':b'TV'*3000,'/ext/nfc':None};s.fw='1.5.1';s.fork='Official';s.keys=[];s.clock=None;s.alerts=0;s.updated=None;s.corrupt=0;s.sessions=0;s.vd=None;s.pressed=[];s.launched=None;s.loaded=None;s.typed=[]
     s.m=None;threading.Thread(target=s.run,daemon=True).start()
   def run(s):
     while True:
@@ -40,7 +40,7 @@ class Mock:
         def par(x):return x.rsplit('/',1)[0]
         if k=='system_ping_request':s.send(i,system_ping_response=type(F.Main().system_ping_response)(data=r.data))
         elif k=='system_device_info_request':
-          kv=dict(hardware_name='Bloop',hardware_target='7',firmware_version=s.fw,firmware_origin_fork=s.fork);l=list(kv.items())
+          kv=dict(hardware_name='Bloop',hardware_target='7',firmware_version=s.fw,firmware_origin_fork=s.fork);kv.update(firmware_api_major='88',firmware_api_minor='2');l=list(kv.items())
           for j,(a,v) in enumerate(l):s.send(i,nxt=j<len(l)-1,system_device_info_response=type(F.Main().system_device_info_response)(key=a,value=v))
         elif k=='system_power_info_request':s.send(i,system_power_info_response=type(F.Main().system_power_info_response)(key='charge_level',value='77'))
         elif k=='storage_info_request':s.send(i,storage_info_response=S.InfoResponse(total_space=31*10**9,free_space=20*10**9))
@@ -81,4 +81,25 @@ class Mock:
         elif k=='system_reboot_request':
           if r.mode==2:s.fw='mntm-012';s.fork='Momentum'
           raise OSError('reboot %d'%r.mode)
+        elif k=='app_start_request':s.launched=(r.name,r.args);s.send(i)
+        elif k=='app_exit_request':s.launched=None;s.send(i)
+        elif k=='app_load_file_request':s.loaded=r.path;s.send(i)
+        elif k=='app_button_press_request':s.pressed.append(r.args);s.send(i)
+        elif k=='app_button_release_request':s.pressed.append('^');s.send(i)
+        elif k=='gui_start_virtual_display_request':
+          if s.vd is not None:s.send(i,19)
+          else:s.vd=r.first_frame.data;assert len(s.vd)==1024;s.send(i)
+        elif k=='gui_screen_frame':assert s.vd is not None;s.vd=r.data
+        elif k=='gui_stop_virtual_display_request':s.vd=None;s.send(i)
+        elif k=='storage_tar_extract_request':
+          for t in tarfile.open(fileobj=io.BytesIO(fs[r.tar_path])):
+            q=r.out_path+'/'+t.name.strip('/');[fs.setdefault('/'.join(q.split('/')[:z]),None) for z in range(3,len(q.split('/')))];fs[q]=None if t.isdir() else tarfile.open(fileobj=io.BytesIO(fs[r.tar_path])).extractfile(t).read()
+          s.send(i)
+        elif k=='stop_session':
+          os.write(s.m,b'\r\n>: ');l=b''
+          while True:
+            for c in s.rd():
+              c=bytes([c])
+              if c==b'\r':os.write(s.m,b'\r\n'+(b'pong '+l+b'\r\n' if l else b'')+b'\r\n>: ');s.typed.append(l.decode());l=b''
+              else:l+=c;os.write(s.m,c)
         else:raise Exception(k)

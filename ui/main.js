@@ -6,12 +6,15 @@ const CATS=[
  {dir:'ibutton',name:'iButton',what:'Round metal touch keys',ext:['ibtn']},
  {dir:'badusb',name:'Bad USB',what:'Scripts the Flipper types into a computer. Read one before you run it',ext:[]},
  {dir:'apps',name:'Apps',what:'Games and tools that run on the Flipper',ext:['fap'],put:'apps/Tools'},
- {dir:'music_player',name:'Music',what:'Tunes for the music player app',ext:['fmf']}];
-const HELP=!!window.TB_TOKEN;
+ {dir:'apps_data/music_player',name:'Music',what:'Tunes for the music player app',ext:['fmf']}];
+const HELP=!!window.TB_TOKEN,SITE=!HELP;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):x==='class'?e.className=a[x]:a[x]===true?e.setAttribute(x,''):a[x]!==false&&a[x]!=null&&e.setAttribute(x,a[x]);e.append(...k.filter(x=>x!=null));return e};
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):x==='class'?e.className=a[x]:x.startsWith('aria-')?a[x]!=null&&e.setAttribute(x,String(a[x])):a[x]===true?e.setAttribute(x,''):a[x]!==false&&a[x]!=null&&e.setAttribute(x,a[x]);e.append(...k.filter(x=>x!=null));return e};
 const S={dev:null,demo:false,info:{},power:{},store:null,busy:false,path:null,queue:[],fw:{},updating:null};
 const size=n=>n<1000?n+' B':n<1e6?(n/1e3).toFixed(n<1e4?1:0)+' KB':n<1e9?(n/1e6).toFixed(1)+' MB':(n/1e9).toFixed(1)+' GB';
+const net=(u,o={})=>HELP?fetch(`/net?t=${TB_TOKEN}&u=${encodeURIComponent(u)}`,o):fetch(u,o);
+async function getJSON(u,o){const r=await net(u,o);if(!r.ok)throw Error('The server answered with an error ('+r.status+').');return r.json()}
+async function download(u,p,label,sha){p.set(label,0);const q=await net(u);if(!q.ok)throw Error('The download did not start. Check your internet and try again.');const len=+q.headers.get('content-length')||0,rd=q.body.getReader(),parts=[];let n=0;for(;;){const{value,done}=await rd.read();if(done)break;parts.push(value);n+=value.length;p.set(label,len?n/len:null)}const b=concat(parts);if(sha&&hex(await crypto.subtle.digest('SHA-256',b))!==sha)throw Error('The download was damaged, so nothing was installed. Try again.');return b}
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 function log(t){const l=$('#log'),at=l.scrollTop+l.clientHeight>l.scrollHeight-20;l.append('['+new Date().toLocaleTimeString()+'] '+t+'\n');while(l.childNodes.length>600)l.firstChild.remove();if(at)l.scrollTop=l.scrollHeight}
 function say(t){$('#status').textContent=t;log(t)}
@@ -33,16 +36,17 @@ async function job(title,fn){if(S.busy)return;if(!S.dev){tell('Plug in your Flip
  S.busy=true;const p=progress(title);let r;try{r=await fn(p);p.end()}catch(e){p.end();say(title+' failed: '+e.message);tell('That did not work',e.message)}finally{S.busy=false;S.updating=null;paint()}return r}
 
 /* navigation */
-function go(id){for(const s of $$('main>section'))s.hidden=s.id!==id;for(const b of $$('nav [data-go]'))b.dataset.go===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('main').scrollTop=0;if(id==='files')showFiles(S.path);if(id==='firmware')loadFw()}
+function go(id){for(const s of $$('main>section'))s.hidden=s.id!==id;for(const b of $$('nav [data-go]'))b.dataset.go===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('main').scrollTop=0;if(id==='files')showFiles(S.path);if(id==='firmware')loadFw();if(PAGES[id])PAGES[id]()}
+const PAGES={};
 $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('#adv').checked=pref('adv')==='1';const adv=()=>{pref('adv',$('#adv').checked?'1':'0');$$('.advOnly').forEach(e=>e.hidden=!$('#adv').checked);if(!$('#files').hidden)showFiles(S.path)};$('#adv').onchange=adv;
 $('#logB').onclick=()=>{const l=$('#log');l.hidden=!l.hidden;$('#logB').setAttribute('aria-expanded',!l.hidden);l.scrollTop=l.scrollHeight};
 
 /* screen */
-const lcd=$('#lcd'),cx=lcd.getContext('2d');let lure=true;
-function frame(b,o){const v=o>1;lcd.classList.toggle('tall',v);const W=v?64:128,H=v?128:64;if(lcd.width!==W){lcd.width=W;lcd.height=H}const im=cx.createImageData(W,H);
+let LC=[255,139,41];const lcd=$('#lcd'),cx=lcd.getContext('2d');let lure=true;
+let lastFrame=null;function frame(b,o){lastFrame=b;const v=o>1;lcd.classList.toggle('tall',v);const W=v?64:128,H=v?128:64;if(lcd.width!==W){lcd.width=W;lcd.height=H}const im=cx.createImageData(W,H);
  for(let y=0;y<64;y++)for(let x=0;x<128;x++){const on=b[(y>>3)*128+x]>>(y&7)&1;let X=x,Y=y;if(o===1){X=127-x;Y=63-y}else if(o===2){X=y;Y=127-x}else if(o===3){X=63-y;Y=x}
-  const i=(Y*W+X)*4;im.data[i]=on?0:255;im.data[i+1]=on?0:139;im.data[i+2]=on?0:41;im.data[i+3]=255}cx.putImageData(im,0,0)}
+  const i=(Y*W+X)*4;im.data[i]=on?0:LC[0];im.data[i+1]=on?0:LC[1];im.data[i+2]=on?0:LC[2];im.data[i+3]=255}cx.putImageData(im,0,0)}
 // The mascot: an anglerfish whose lure lights up
 function fish(x,ox,oy,s,fg,bg,lit){const p=(a,b,w=1,h=1,c=fg)=>{x.fillStyle=c;x.fillRect(ox+a*s,oy+b*s,w*s,h*s)};
  [[8,8,9],[6,9,13],[5,10,15],[4,11,16],[4,12,17],[3,13,18],[3,14,18],[3,15,18],[4,16,17],[4,17,16],[5,18,14],[7,19,10]].forEach(r=>p(r[0],r[1],r[2]));
@@ -50,12 +54,11 @@ function fish(x,ox,oy,s,fg,bg,lit){const p=(a,b,w=1,h=1,c=fg)=>{x.fillStyle=c;x.
  p(6,10,4,4,bg);p(7,11,2,2);p(3,16,9,2,bg);for(const a of[4,6,8,10])p(a,16);for(const a of[5,7,9])p(a,17);p(14,14,3,1,bg);p(15,15,2,1,bg);
  p(9,5);p(9,6);p(9,7);p(8,4);p(6,3,2,1);p(4,4,2,1);p(3,5);
  if(lit){p(2,6,3,3);p(3,7,1,1,bg);p(0,7);p(6,7);p(1,10);p(3,10)}else{p(2,6,3,1);p(2,8,3,1);p(2,7);p(4,7)}}
-function idle(){if(S.dev)return;lcd.width=128;lcd.height=64;lcd.classList.remove('tall');cx.fillStyle='#ff8b29';cx.fillRect(0,0,128,64);fish(cx,6,8,2,'#000','#ff8b29',lure);cx.fillStyle='#000';cx.font='20px Pixel';cx.textBaseline='alphabetic';cx.fillText('Plug me',64,31);cx.fillText('in!',64,48);const m=cx.getImageData(62,0,66,64);for(let i=0;i<m.data.length;i+=4){const k=m.data[i]<128;m.data[i]=k?0:255;m.data[i+1]=k?0:139;m.data[i+2]=k?0:41}cx.putImageData(m,62,0)}
+function idle(){if(S.dev)return;lcd.width=128;lcd.height=64;lcd.classList.remove('tall');const C=`rgb(${LC})`;cx.fillStyle=C;cx.fillRect(0,0,128,64);fish(cx,6,8,2,'#000',C,lure);cx.fillStyle='#000';cx.font='20px Pixel';cx.textBaseline='alphabetic';cx.fillText('Plug me',64,31);cx.fillText('in!',64,48);const m=cx.getImageData(62,0,66,64);for(let i=0;i<m.data.length;i+=4){const k=m.data[i+1]<LC[1]/2;m.data[i]=k?0:LC[0];m.data[i+1]=k?0:LC[1];m.data[i+2]=k?0:LC[2]}cx.putImageData(m,62,0)}
 setInterval(()=>{if(!S.dev&&!matchMedia('(prefers-reduced-motion:reduce)').matches){lure=!lure;idle()}},900);
-fish($('#logo').getContext('2d'),0,0,1,'#ff8b29','#000',true);
 
 /* buttons: tap or hold */
-const send=(k,t)=>S.dev&&!S.busy&&S.dev.key(k,t).catch(e=>log(e.message));
+const send=(k,t)=>S.dev&&!S.busy&&!S.cli&&S.dev.key(k,t).catch(e=>log(e.message));
 function tap(k){send(k,0);send(k,2);send(k,1)}
 $$('#pad button').forEach(b=>{const k=+b.dataset.k;let tm=0,rep=0,held=false,down=false;
  b.onpointerdown=e=>{if(e.button||!S.dev||S.busy)return;b.setPointerCapture(e.pointerId);down=true;held=false;b.classList.add('down');send(k,0);tm=setTimeout(()=>{held=true;send(k,3);rep=setInterval(()=>send(k,4),200)},450)};
@@ -67,7 +70,8 @@ const isMom=i=>/momentum/i.test(i.firmware_origin_fork||'')||/^mntm/i.test(i.fir
 const fwName=i=>{const f=i.firmware_origin_fork;return(isMom(i)?'Momentum':!f||/^official$/i.test(f)?'Official':f)+' '+(i.firmware_version&&i.firmware_version!=='unknown'?i.firmware_version:i.firmware_commit||'')};
 async function refresh(){const d=S.dev;if(!d)return;S.info=await d.info();S.power=await d.power().catch(()=>({}));S.store=await d.storage().catch(()=>null)}
 async function attach(d,demo){S.dev=d;S.demo=demo;d.onframe=(b,o)=>{if(S.dev===d)frame(b,o)};await refresh();if(S.dev!==d)return;await d.screen().catch(e=>log('Screen: '+e.message));paint();if(!demo)say((S.info.hardware_name||'Flipper')+' is connected');else say('This is a pretend Flipper. Nothing here is real.');if(!$('#files').hidden)showFiles(S.path)}
-function detach(why){const was=S.dev;S.dev=null;S.demo=false;if(was&&was.fail)was.fail(Error('The Flipper was unplugged.'));S.path=null;idle();paint();if(!$('#files').hidden)showFiles(null);if(why)say(why)}
+function detach(why){const was=S.dev;S.dev=null;S.demo=false;S.cli=false;S.apps=null;S.packs=null;if(was&&was.fail)was.fail(Error('The Flipper was unplugged.'));S.path=null;idle();paint();if(!$('#files').hidden)showFiles(null);if(why)say(why)}
+const PAINT=[];
 function paint(){const on=!!S.dev,i=S.info;$('#stage').classList.toggle('off',!on);$('#homeOn').hidden=!on;$('#homeOff').hidden=on;
  $('#heroT').textContent=on?(S.demo?'Demo Flipper':i.hardware_name||'Your Flipper'):'Plug in your Flipper';
  $('#heroP').textContent=on?'Click the buttons or use your arrow keys, Enter and Backspace. Hold a button for a long press.':HELP?'Use a USB cable that can carry data. Tacklebox finds it by itself.':'Use a USB cable that can carry data, then press Connect.';
@@ -75,7 +79,7 @@ function paint(){const on=!!S.dev,i=S.info;$('#stage').classList.toggle('off',!o
  const facts=(q,o)=>$(q).replaceChildren(...o.map(([a,b])=>el('div',{},el('dt',{},a),el('dd',{},b))));
  if(on){const c=S.power.charge_level??S.power['charge.level'];facts('#facts',[['Battery',c?c+'%':'Unknown'],['SD card',S.store&&S.store.total?size(S.store.free)+' free':'Not found'],['Firmware',fwName(i)]]);facts('#allInfo',Object.entries({...i,...S.power}))}
  else $('#allInfo').replaceChildren();
- $$('#send,#bk,#rs,#tAlert,#tClock,#tBoot,#tDfu,#fwFile,#shot').forEach(b=>b.disabled=!on);paintFw();paintQ()}
+ $$('#send,#bk,#rs,#tAlert,#tClock,#tBoot,#tDfu,#fwFile,#shot').forEach(b=>b.disabled=!on);paintFw();paintQ();PAINT.forEach(f=>f())}
 $('#demo').onclick=()=>{if(S.demo){detach('Left the demo');if(HELP)ws&&ws.readyState===1&&ws.send('{"t":"scan"}');else autoSerial()}else attach(new Demo,true)};
 let ws,link=null,tries=0;
 async function handshake(l,retry){const d=new Flipper(l);l.flipper=d;say('Found your Flipper. Connecting…');try{await d.start();tries=0;await attach(d,false)}catch(e){d.fail(e);if(S.dev===d)detach();if(link!==l)return;log('Connect: '+e.message);say(++tries>2?'Your Flipper is not answering. Restart it: hold Left and Back for a few seconds.':'Trying again…');retry()}}
@@ -118,14 +122,16 @@ addEventListener('drop',async e=>{e.preventDefault();dragN=0;hot(false);if(S.bus
 
 /* files */
 let filesRun=0;
-async function showFiles(path){const run=++filesRun,box=$('#filesBody');S.path=path;if(!S.dev){box.replaceChildren(el('p',{},'Plug in your Flipper to see what is on it.'));return}
+const picked=new Set;
+async function showFiles(path){if(path!==S.path)picked.clear();const run=++filesRun,box=$('#filesBody');S.path=path;if(!S.dev){box.replaceChildren(el('p',{},'Plug in your Flipper to see what is on it.'));return}
  if(!path){box.replaceChildren(el('p',{class:'lead'},'Pick what you want to look at.'),el('div',{class:'cats'},...CATS.map(c=>el('button',{onclick:()=>showFiles('/ext/'+c.dir)},c.name,el('span',{class:'sub',style:'display:block'},c.what))),...($('#adv').checked?[el('button',{onclick:()=>showFiles('/ext')},'Everything',el('span',{class:'sub',style:'display:block'},'The whole SD card'))]:[])));return}
- const parts=path.split('/').filter(Boolean),cat=CATS.find(c=>c.dir===parts[1]);
+ const parts=path.split('/').filter(Boolean),cat=CATS.find(c=>c.dir===parts[1]||c.dir===parts.slice(1,3).join('/'));
  const crumbs=el('div',{class:'row crumbs',style:'margin-bottom:12px'},el('button',{class:'quiet',onclick:()=>showFiles(null)},'All files'));parts.forEach((p,i)=>{if(i===0&&parts.length>1&&!$('#adv').checked)return;crumbs.append('/',el('button',{class:'quiet',onclick:()=>showFiles('/'+parts.slice(0,i+1).join('/'))},i===0?'SD card':i===1&&cat?cat.name:p))});
- const list=el('ul',{class:'list'},el('li',{},'Loading…'));box.replaceChildren(crumbs,el('div',{class:'row',style:'margin-bottom:8px'},el('button',{onclick:()=>go('import')},'Import files'),el('button',{onclick:()=>newFolder(path)},'New folder')),list);
+ const list=el('ul',{class:'list'},el('li',{},'Loading…')),bulk=el('div',{class:'bulk',hidden:true}),paintBulk=()=>{bulk.hidden=!picked.size;bulk.replaceChildren(el('span',{class:'grow'},picked.size+' selected'),el('button',{onclick:()=>saveMany([...picked])},'Save as .zip'),el('button',{onclick:()=>delMany([...picked])},'Delete'),el('button',{onclick:()=>{picked.clear();list.querySelectorAll('input').forEach(i=>i.checked=false);paintBulk()}},'Clear'))};box.replaceChildren(crumbs,el('div',{class:'row',style:'margin-bottom:8px'},el('button',{onclick:()=>go('import')},'Import files'),el('button',{onclick:()=>newFolder(path)},'New folder'),el('button',{onclick:()=>newText(path)},'New text file'),el('input',{type:'search',placeholder:'Find in this folder','aria-label':'Find in this folder',oninput:e=>{const q=e.target.value.toLowerCase();for(const l of list.children)l.hidden=!l.textContent.toLowerCase().includes(q)}})),bulk,list);paintBulk();
  let items;try{items=await S.dev.list(path)}catch(e){if(e.code===7)items=[];else{if(run===filesRun)list.replaceChildren(el('li',{},e.message));return}}
  if(run!==filesRun)return;items=items.filter(i=>$('#adv').checked||!i.name.startsWith('.')).sort((a,b)=>b.dir-a.dir||a.name.localeCompare(b.name,undefined,{numeric:true}));
- list.replaceChildren(...(items.length?items.map(i=>{const full=join(path,i.name);return el('li',{},el('div',{class:'grow'},i.dir?el('button',{class:'open',onclick:()=>showFiles(full)},i.name+'/'):i.name,el('span',{class:'sub'},i.dir?'Folder':size(i.size))),
+ list.replaceChildren(...(items.length?items.map(i=>{const full=join(path,i.name);const T=!i.dir&&i.size<2e5&&TEXT.test(i.name);return el('li',{},el('input',{type:'checkbox','aria-label':'Select '+i.name,checked:picked.has(full),onchange:e=>{e.target.checked?picked.add(full):picked.delete(full);paintBulk()}}),el('div',{class:'grow'},i.dir?el('button',{class:'open',onclick:()=>showFiles(full)},i.name+'/'):T?el('button',{class:'open',onclick:()=>edit(full)},i.name):i.name,el('span',{class:'sub'},i.dir?'Folder':size(i.size))),
+   /\.ir$/i.test(i.name)?el('button',{class:'quiet','aria-label':'Use remote '+i.name,onclick:()=>useRemote(full)},'Use'):null,/\.fap$/i.test(i.name)?el('button',{class:'quiet','aria-label':'Open '+i.name,onclick:()=>openApp(full,i.name)},'Open'):null,
    i.dir?null:el('button',{class:'quiet','aria-label':'Save '+i.name+' to this computer',onclick:()=>job('Saving '+i.name,async p=>{p.set('Copying from the Flipper');save(new Blob([await S.dev.read(full)]),i.name);say('Saved '+i.name+' to your Downloads')})},'Save'),
    el('button',{class:'quiet','aria-label':'Rename '+i.name,onclick:()=>rename(path,i)},'Rename'),el('button',{class:'quiet','aria-label':'Delete '+i.name,onclick:()=>del(path,i)},'Delete'))}):[el('li',{},'Nothing here yet. Import files to add some.')]))}
 const quick=async(fn,done)=>{if(S.busy)return;try{await fn();say(done)}catch(e){say(e.message);tell('That did not work',e.message)}if(!$('#files').hidden)showFiles(S.path)};
@@ -141,7 +147,7 @@ async function makeBackup(p,apps){const files=[];const walk=async d=>{let l;try{
 $('#bk').onclick=async()=>{const n=await job('Backing up',p=>makeBackup(p,$('#bkApps').checked));if(n===0)tell('Nothing to back up','There are no saved files on this Flipper yet.');else if(n)tell('Backup saved',`${n} files are in your Downloads folder.`)};
 $('#rs').onclick=()=>$('#rsF').click();
 $('#rsF').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;let add=0,skip=0;const r=await job('Restoring',async p=>{p.set('Reading the backup');let fs=await zipRead(new Uint8Array(await file.arrayBuffer()));
-  fs=fs.filter(f=>{const s=f.path.split('/');return CATS.some(c=>c.dir===s[0])&&s.length>1&&s.every(x=>x&&x!=='.'&&x!=='..'&&x===cleanName(x))});if(!fs.length)throw Error('There are no Flipper files in that .zip.');
+  fs=fs.filter(f=>{const s=f.path.split('/');return CATS.some(c=>f.path.startsWith(c.dir+'/'))&&s.every(x=>x&&x!=='.'&&x!=='..'&&x===cleanName(x))});if(!fs.length)throw Error('There are no Flipper files in that .zip.');
   const made=new Set;for(let i=0;i<fs.length;i++){const f=fs[i],to='/ext/'+f.path;p.set('Restoring '+f.path,i/fs.length);if(await S.dev.exists(to)){skip++;continue}await mkdirs(to.slice(0,to.lastIndexOf('/')),made);await S.dev.write(to,await f.data());add++}return true});
  if(r){say(`Restored ${add} files`);tell('Restore finished',`${add} files added. ${skip} were already there, so they were left alone.`)}};
 
@@ -149,7 +155,7 @@ $('#rsF').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!
 const FW={momentum:{name:'Momentum',index:'https://up.momentum-fw.dev/firmware/directory.json',host:'up.momentum-fw.dev'},official:{name:'Official',index:'https://update.flipperzero.one/firmware/directory.json',host:'update.flipperzero.one'}};
 const CH={release:'Stable','release-candidate':'Release candidate',development:'Test build'};
 let fwLoading=false;
-async function loadFw(){if(fwLoading)return;fwLoading=true;await Promise.all(Object.keys(FW).map(async k=>{if(S.fw[k]&&!S.fw[k].err)return;try{const r=await fetch(HELP?`/fw/index?src=${k}&t=${TB_TOKEN}`:FW[k].index);if(!r.ok)throw Error('Server error');const j=await r.json(),o={};for(const c of j.channels)if(CH[c.id]&&c.versions[0]){const v=c.versions[0],f=v.files.find(f=>f.type==='update_tgz'&&f.target==='f7');if(f&&new URL(f.url).host===FW[k].host&&/^[0-9a-f]{64}$/.test(f.sha256))o[c.id]={version:v.version,date:new Date(v.timestamp*1000),url:f.url,sha:f.sha256}}S.fw[k]=o}catch(e){S.fw[k]={err:true};log(FW[k].name+' version check failed: '+e.message)}}));fwLoading=false;paintFw()}
+async function loadFw(){if(fwLoading)return;fwLoading=true;await Promise.all(Object.keys(FW).map(async k=>{if(S.fw[k]&&!S.fw[k].err)return;try{const j=await getJSON(FW[k].index),o={};for(const c of j.channels)if(CH[c.id]&&c.versions[0]){const v=c.versions[0],f=v.files.find(f=>f.type==='update_tgz'&&f.target==='f7');if(f&&new URL(f.url).host===FW[k].host&&/^[0-9a-f]{64}$/.test(f.sha256))o[c.id]={version:v.version,date:new Date(v.timestamp*1000),url:f.url,sha:f.sha256}}S.fw[k]=o}catch(e){S.fw[k]={err:true};log(FW[k].name+' version check failed: '+e.message)}}));fwLoading=false;paintFw()}
 const day=d=>d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 function paintFw(){const same=(k,v)=>S.dev&&v&&S.info.firmware_version===v.version&&isMom(S.info)===(k==='momentum');
  $('#fwNow').textContent=S.dev?`Your Flipper runs ${fwName(S.info)}.`:'Plug in your Flipper to see what it runs now.';
@@ -164,8 +170,7 @@ async function install(src,ch,file){if(!S.dev||S.busy)return;const v=src&&S.fw[s
  const r=await ask({title:`Install ${label}?`,body:['It takes about 5 to 10 minutes. Your saved files stay on the SD card.',bat<25?`Battery is at ${bat}%. Keep the cable in the whole time.`:'Keep the cable in the whole time.',...(src==='momentum'?['Momentum is a community project. It can do things the official firmware blocks, so only use it on things you own and follow your local radio rules.']:[]),...(file?['Only install files from a source you trust.']:[])],yes:'Install',check:'Back up my files first'});if(!r)return;
  const ok=await job('Installing '+label,async p=>{const dev=S.dev,name=S.info.hardware_name;if(r.check)await makeBackup(p,false);let tgz;
   if(S.demo){for(const s of['Downloading','Checking the download','Copying to your Flipper','Your Flipper is installing it now'])for(let i=0;i<=10;i++){p.set(s,i/10);await sleep(60)}S.dev.mntm=src==='momentum';S.dev.fw=v?v.version:'custom';await refresh();return'done'}
-  if(file)tgz=new Uint8Array(await file.arrayBuffer());else{p.set('Downloading '+label,0);const q=await fetch(HELP?`/fw/get?src=${src}&u=${encodeURIComponent(v.url)}&t=${TB_TOKEN}`:v.url);if(!q.ok)throw Error('The download did not start. Check your internet and try again.');const len=+q.headers.get('content-length')||0,rd=q.body.getReader(),parts=[];let n=0;for(;;){const{value,done}=await rd.read();if(done)break;parts.push(value);n+=value.length;p.set('Downloading '+label,len?n/len:null)}tgz=concat(parts);
-   p.set('Checking the download');if(hex(await crypto.subtle.digest('SHA-256',tgz))!==v.sha)throw Error('The download was damaged, so nothing was installed. Try again.')}
+  if(file)tgz=new Uint8Array(await file.arrayBuffer());else{tgz=await download(v.url,p,'Downloading '+label,v.sha)}
   p.set('Unpacking');let files;try{files=tarRead(await inflate(tgz,'gzip'))}catch(e){throw Error('That firmware file could not be opened.')}
   const man=files.find(f=>/^[^\/]+\/update\.fuf$/.test(f.path));if(!man)throw Error('That is not a Flipper firmware file.');const root=man.path.split('/')[0];if(root!==cleanName(root)||root.startsWith('.'))throw Error('That firmware file has a strange name inside.');
   files=files.filter(f=>f.path.startsWith(root+'/')&&f.path.split('/').length===2&&f.path.split('/')[1]===cleanName(f.path.split('/')[1]));const total=files.reduce((a,f)=>a+f.data.length,0);if(total>S.store.free)throw Error(`The SD card needs ${size(total)} free.`);
@@ -184,5 +189,3 @@ $('#tClock').onclick=()=>quick(()=>S.dev.clock(new Date),'Clock set to '+new Dat
 $('#tBoot').onclick=()=>quick(()=>S.dev.reboot(0),'Restarting your Flipper…');
 $('#tDfu').onclick=async()=>{if(await ask({title:'Restart in recovery mode?',body:['The Flipper disconnects from Tacklebox and waits for a repair tool like qFlipper. To leave recovery mode, hold Left and Back until it restarts.'],yes:'Restart in recovery mode'}))quick(()=>S.dev.reboot(1),'In recovery mode')};
 
-adv();go('home');paint();document.fonts.ready.then(idle);document.fonts.load('20px Pixel').then(idle);
-if(HELP)helper();else{say(navigator.serial?'Press Connect to find your Flipper':'Open this page in Chrome or Edge to use USB');if(navigator.serial){navigator.serial.addEventListener('connect',()=>setTimeout(autoSerial,700));autoSerial()}}

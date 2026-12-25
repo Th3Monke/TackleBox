@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -26,10 +27,16 @@ import (
 //go:embed index.html
 var page string
 
-var sources = map[string]string{
-	"momentum": "https://up.momentum-fw.dev/firmware/directory.json",
-	"official": "https://update.flipperzero.one/firmware/directory.json",
+// The only internet hosts the app may reach.
+var hosts = map[string]bool{
+	"catalog.flipperzero.one":   true,
+	"update.flipperzero.one":    true,
+	"up.momentum-fw.dev":        true,
+	"api.github.com":            true,
+	"raw.githubusercontent.com": true,
 }
+
+var rewrite = func(u string) string { return u }
 
 var findPort = func() string {
 	ports, err := enumerator.GetDetailedPortsList()
@@ -181,7 +188,12 @@ func main() {
 		}
 	}
 	host := ln.Addr().String()
-	web := &http.Client{Timeout: 10 * time.Minute}
+	web := &http.Client{Timeout: 10 * time.Minute, CheckRedirect: func(r *http.Request, via []*http.Request) error {
+		if len(via) > 5 || r.URL.Scheme != "https" || !hosts[r.URL.Host] {
+			return errors.New("blocked redirect")
+		}
+		return nil
+	}}
 	// Only this window (right address + secret) may talk to the Flipper.
 	guard := func(h http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
@@ -195,11 +207,34 @@ func main() {
 			h(w, r)
 		}
 	}
-	fetch := func(w http.ResponseWriter, r *http.Request, u string) {
-		req, err := http.NewRequestWithContext(r.Context(), "GET", u, nil)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", guard(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		io.WriteString(w, strings.Replace(page, "/*TOKEN*/", `window.TB_TOKEN="`+token+`"`, 1))
+	}))
+	mux.HandleFunc("/net", guard(func(w http.ResponseWriter, r *http.Request) {
+		u, err := url.Parse(r.URL.Query().Get("u"))
+		post := r.Method == "POST"
+		if err != nil || u.Scheme != "https" || !hosts[u.Host] || (post && (u.Host != "catalog.flipperzero.one" || r.Header.Get("Origin") != "http://"+host)) || (!post && r.Method != "GET") {
+			http.Error(w, "not allowed", 400)
+			return
+		}
+		var body io.Reader
+		if post {
+			raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+			if err != nil {
+				return
+			}
+			body = bytes.NewReader(raw)
+		}
+		req, err := http.NewRequestWithContext(r.Context(), r.Method, rewrite(u.String()), body)
 		if err != nil {
 			http.Error(w, "bad address", 400)
 			return
+		}
+		req.Header.Set("User-Agent", "Tacklebox/2.0")
+		if post {
+			req.Header.Set("Content-Type", "application/json")
 		}
 		res, err := web.Do(req)
 		if err != nil {
@@ -207,36 +242,12 @@ func main() {
 			return
 		}
 		defer res.Body.Close()
-		if res.StatusCode != 200 {
-			http.Error(w, "server said "+res.Status, 502)
-			return
-		}
 		if l := res.Header.Get("Content-Length"); l != "" {
 			w.Header().Set("Content-Length", l)
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
+		w.WriteHeader(res.StatusCode)
 		io.Copy(w, res.Body)
-	}
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", guard(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		io.WriteString(w, strings.Replace(page, "/*TOKEN*/", `window.TB_TOKEN="`+token+`"`, 1))
-	}))
-	mux.HandleFunc("/fw/index", guard(func(w http.ResponseWriter, r *http.Request) {
-		if u := sources[r.URL.Query().Get("src")]; u != "" {
-			fetch(w, r, u)
-			return
-		}
-		http.Error(w, "unknown source", 400)
-	}))
-	mux.HandleFunc("/fw/get", guard(func(w http.ResponseWriter, r *http.Request) {
-		base, err1 := url.Parse(sources[r.URL.Query().Get("src")])
-		u, err2 := url.Parse(r.URL.Query().Get("u"))
-		if err1 != nil || err2 != nil || base.Host == "" || u.Host != base.Host || u.Scheme != base.Scheme {
-			http.Error(w, "unknown source", 400)
-			return
-		}
-		fetch(w, r, u.String())
 	}))
 	mux.HandleFunc("/ws", guard(func(w http.ResponseWriter, r *http.Request) {
 		c, err := websocket.Accept(w, r, nil) // checks Origin matches Host
@@ -260,7 +271,12 @@ func main() {
 		c.CloseNow()
 	}))
 	go http.Serve(ln, mux)
-	openWindow("http://" + host + "/?t=" + token)
+	// The desktop window starts this program, reads the address, and closes our input when it quits.
+	os.Stdout.WriteString("http://" + host + "/?t=" + token + "\n")
+	go func() {
+		io.Copy(io.Discard, os.Stdin)
+		os.Exit(0)
+	}()
 	// Quit shortly after the window closes; give the first launch longer.
 	started := false
 	for {

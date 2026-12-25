@@ -2,13 +2,15 @@
 
 package main
 
-import "os"
+import (
+	"os"
+	"strings"
+)
 
 func init() {
 	findPort = func() string {
 		b, _ := os.ReadFile(os.Getenv("TB_PORT"))
 		return string(b)
 	}
-	sources["momentum"] = os.Getenv("TB_FW") + "/momentum.json"
-	sources["official"] = os.Getenv("TB_FW") + "/official.json"
+	rewrite = func(u string) string { return os.Getenv("TB_FW") + "/" + strings.TrimPrefix(u, "https://") }
 }

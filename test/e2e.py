@@ -8,23 +8,59 @@ d=tarfile.TarInfo('f7-update-mntm-012');d.type=tarfile.DIRTYPE;t.addfile(d)
 for n,b in files.items():
   i=tarfile.TarInfo('f7-update-mntm-012/'+n);i.size=len(b);t.addfile(i,io.BytesIO(b))
 t.close();tgz=bio.getvalue();open('srv/fw.tgz','wb').write(tgz)
-H='http://127.0.0.1:9911'
-def idx(sha):return json.dumps({'channels':[{'id':'release','versions':[{'version':'mntm-012','timestamp':1767224159,'files':[{'url':H+'/fw.tgz','target':'f7','type':'update_tgz','sha256':sha}]}]}]})
-good=hashlib.sha256(tgz).hexdigest();open('srv/momentum.json','w').write(idx(good));open('srv/official.json','w').write(idx('0'*64).replace('mntm-012','1.5.1'))
-class Q(http.server.SimpleHTTPRequestHandler):
+H='http://127.0.0.1:9911';U='https://up.momentum-fw.dev';O='https://update.flipperzero.one';C='https://catalog.flipperzero.one/api/v0'
+good=hashlib.sha256(tgz).hexdigest()
+def idx(h,ver,ts,sha):return {'channels':[{'id':'release','versions':[{'version':ver,'timestamp':ts,'files':[{'url':h+'/fw.tgz','target':'f7','type':'update_tgz','sha256':sha}]}]}]}
+from PIL import Image,ImageDraw
+def png(seed,w=10,h=10):
+  random.seed(seed);im=Image.new('RGBA',(w,h),(0,0,0,0));d=ImageDraw.Draw(im)
+  for _ in range(5 if w<20 else 14):
+    x,y=random.randrange(w-3),random.randrange(h-3);d.rectangle([x,y,x+random.randrange(1,w//3+1),y+random.randrange(1,h//3+1)],outline=(0,0,0,255))
+  b=io.BytesIO();im.save(b,'PNG');return b.getvalue()
+pb=io.BytesIO();t=tarfile.open(fileobj=pb,mode='w:gz')
+for n in ['Deep/Anims/a/frame_0.bm','Deep/Icons/x.bmx']:
+  i=tarfile.TarInfo(n);i.size=5;t.addfile(i,io.BytesIO(b'12345'))
+t.close();pack=pb.getvalue();IR='Filetype: IR signals file\nVersion: 1\n#\nname: Power\ntype: parsed\nname: Vol_up\ntype: parsed\n'
+apps=[('Snake','c1','Classic snake with a high score'),('Metronome','c2','Keep time with clicks and buzzes'),('Dice','c1','Roll any dice'),('Stopwatch','c3','Laps and splits'),('QR Codes','c3','Show QR codes on screen'),('Compass','c4','Reads an I2C magnetometer')]
+apps=[{'_id':'a%d'%n,'alias':a.lower().replace(' ','_'),'author':'tester','category_id':c,'current_version':{'_id':'v%d'%n,'name':a,'version':'1.%d'%n,'short_description':d,'icon_uri':C+'/application/version/assets/i%d'%n,'screenshots':[C+'/application/version/assets/s%d'%n]*3,'current_build':{'sdk':{'api':'88.2'}}}} for n,(a,c,d) in enumerate(apps)]
+FAP=b'\x7fELF'+random.randbytes(9000);seen=[]
+class Q(http.server.BaseHTTPRequestHandler):
   def log_message(*a):0
-threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',9911),functools.partial(Q,directory='srv')).serve_forever,daemon=True).start()
+  def do_POST(s):
+    b=json.loads(s.rfile.read(int(s.headers['content-length'])));seen.append(('POST',s.path,b));o=[json.loads(json.dumps(a)) for a in apps if a['_id'] in b['applications']]
+    for a in o:
+      if a['_id']=='a1' and bump:a['current_version']['_id']='v1b'
+    s.out(json.dumps(o).encode())
+  def out(s,b,c=200):s.send_response(c);s.send_header('content-length',str(len(b)));s.end_headers();s.wfile.write(b)
+  def do_GET(s):
+    p='https:/'+s.path;seen.append(('GET',p));import urllib.parse as up;q=dict(up.parse_qsl(p.partition('?')[2]));p=p.partition('?')[0]
+    J=lambda x:s.out(json.dumps(x).encode())
+    if p==U+'/firmware/directory.json':J(idx(U,'mntm-012',1767224159,good))
+    elif p==O+'/firmware/directory.json':J(idx(O,'1.5.1',1792055435,'0'*64))
+    elif p.endswith('/fw.tgz'):s.out(tgz)
+    elif p==C+'/category':J([{'_id':'c%d'%(n+1),'name':x} for n,x in enumerate(['Games','Media','Tools','GPIO'])])
+    elif p==C+'/0/application':J([a for a in apps if q.get('category_id') in (None,a['category_id']) and q.get('query','').lower() in a['current_version']['name'].lower()])
+    elif p.startswith(C+'/application/version/assets/'):n=p[-2:];s.out(png(n) if n[0]=='i' else png(n,128,64))
+    elif '/build/compatible' in p:s.out(FAP) if q=={'target':'f7','api':'88.2'} else s.out(b'{}',404)
+    elif p.startswith(C+'/application/'):a=json.loads(json.dumps([a for a in apps if a['_id']==p.split('/')[-1]][0]));a['current_version'].update(description='**Hi** <img src=x onerror=alert(1)> a game',changelog='v1',links={'source_code':{'uri':'https://github.com/x/y'}});J(a)
+    elif p==U+'/asset-packs/directory.json':J({'packs':[{'id':'deep','name':'Deep','author':'tester','description':'Ocean','files':[{'url':U+'/p.tar.gz','type':'pack_targz','sha256':hashlib.sha256(pack).hexdigest()}],'preview_urls':[],'stats':{'folders':['Deep']}}]})
+    elif p==U+'/p.tar.gz':s.out(pack)
+    elif p.startswith('https://api.github.com/'):J({'tree':[{'type':'blob','path':x} for x in ['TVs/Samsung/Samsung_QLED.ir','TVs/LG/LG_C1.ir','Fans/Dyson/Dyson_AM07.ir','README.md']]})
+    elif p.startswith('https://raw.githubusercontent.com/'):s.out(IR.encode())
+    else:s.out(b'no',404)
+bump=False
+threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',9911),Q).serve_forever,daemon=True).start()
 open('port','w').write('');mk=None
-app=subprocess.Popen(['./tb'],env={**os.environ,'TB_PORT':'port','TB_FW':H,'NO_PROXY':'127.0.0.1'},stdout=subprocess.PIPE,text=True);url=app.stdout.readline().strip()
+app=subprocess.Popen(['./tb'],env={**os.environ,'TB_PORT':'port','TB_FW':H,'NO_PROXY':'127.0.0.1'},stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True);url=app.stdout.readline().strip()
 ok=lambda c,m:print(('PASS ' if c else 'FAIL ')+m)
 import urllib.request,urllib.error
 def code(u,h={}):
   try:return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(u,headers=h)).status
   except urllib.error.HTTPError as e:return e.code
 b=url.split('?')[0];ok(code(b)==403,'no token refused');ok(code(url,{'Host':'evil.test'})==403,'wrong host refused')
-ok(code(b+'fw/get?src=momentum&u=http://evil.test/x&t='+url.split('t=')[1])==400,'foreign firmware host refused')
+ok(code(b+'net?u=https://evil.test/x&t='+url.split('t=')[1])==400,'other internet hosts refused')
 with sync_playwright() as p:
-  br=p.chromium.launch();pg=br.new_page(viewport={'width':1120,'height':820},accept_downloads=True);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+  br=p.chromium.launch();pg=br.new_page(viewport={'width':1220,'height':820},accept_downloads=True);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.goto(url);st=pg.locator('#status');pg.wait_for_function("status=>document.querySelector('#status').textContent.includes('Waiting')");pg.wait_for_timeout(300);pg.screenshot(path='out/1off.png')
   mk=Mock('port');pg.wait_for_function("()=>document.querySelector('#heroT').textContent==='Bloop'",timeout=15000);pg.wait_for_timeout(300);pg.screenshot(path='out/2home.png');ok('77%' in pg.inner_text('#facts'),'info shown')
   px=pg.evaluate("[...document.querySelector('#lcd').getContext('2d').getImageData(30,18,1,1).data]");ok(px[0]==0,'live screen drawn')
@@ -44,10 +80,36 @@ with sync_playwright() as p:
   zo=io.BytesIO();y=zipfile.ZipFile(zo,'w',zipfile.ZIP_DEFLATED);[y.writestr(n,z.read(n)) for n in z.namelist()];y.writestr('subghz/../../x','bad');y.close()
   pg.set_input_files('#rsF',dict(name='b.zip',mimeType='application/zip',buffer=zo.getvalue()));pg.wait_for_selector('text=Restore finished');ok(f['/ext/subghz/gate.sub']==b'hello' and f['/ext/infrared/tv.ir']==b'edited' and not any('..' in k for k in f),'restore adds missing only');pg.click('text=Got it')
   pg.click('nav [data-go=tools]');pg.click('#tAlert');pg.click('#tClock');pg.wait_for_timeout(300);ok(mk.alerts==1 and mk.clock.year>=2026,'ring+clock');pg.screenshot(path='out/6tools.png')
-  pg.evaluate("FW.momentum.host=FW.official.host='127.0.0.1:9911'");pg.click('nav [data-go=firmware]');pg.wait_for_selector('text=Version mntm-012');pg.screenshot(path='out/7fw.png')
+  pg.click('nav [data-go=firmware]');pg.wait_for_selector('text=Version mntm-012');pg.screenshot(path='out/7fw.png')
   pg.click('[data-fw="official:release"]');pg.uncheck('dialog input');pg.click('dialog .main');pg.wait_for_selector('text=download was damaged');ok(mk.updated is None,'bad checksum blocked');pg.click('text=Got it')
   mk.corrupt=1;pg.click('[data-fw="momentum:release"]');pg.wait_for_timeout(200);pg.screenshot(path='out/8ask.png');pg.click('dialog .main');pg.wait_for_timeout(1500);pg.screenshot(path='out/9prog.png')
   pg.wait_for_selector('text=Firmware installed',timeout=60000);ok(mk.updated=='/ext/update/f7-update-mntm-012/update.fuf' and all(f['/ext/update/f7-update-mntm-012/'+n]==v for n,v in files.items()) and mk.corrupt==0,'momentum installed, bad copy re-sent');pg.wait_for_timeout(200);ok('mntm-012' in pg.inner_text('dialog'),pg.inner_text('dialog').replace('\n',' | '));pg.click('text=Got it')
+  # ---- 2.0 ----
+  route=lambda r:r.fulfill(body=(png(r.request.url[-2:]) if r.request.url[-2]=='i' else png(r.request.url[-2:],128,64)),content_type='image/png')
+  pg.route('https://catalog.flipperzero.one/**',route)
+  dl0=len(errs);pg.click('nav [data-go=apps]');pg.wait_for_selector('.card >> text=Snake');pg.wait_for_timeout(400);pg.screenshot(path='out/apps.png')
+  ok(any('api=88.2' in x[1] for x in seen if 'application' in x[1]),'catalog asks for matching firmware version')
+  pg.fill('#aQ','metro');pg.wait_for_function("()=>document.querySelectorAll('.card').length===1&&document.querySelector('.card').textContent.includes('Metronome')");pg.click('.card .main');pg.wait_for_selector('.card >> text=Open')
+  ok(f['/ext/apps/Media/metronome.fap']==FAP and 'UID: a1\nVersion UID: v1\nPath: /ext/apps/Media/metronome.fap' in f['/ext/apps_manifests/metronome.fim'].decode() and 'Icon: iVBOR' in f['/ext/apps_manifests/metronome.fim'].decode(),'app installed the official way')
+  pg.click('.card .name');pg.wait_for_selector('.long');pg.wait_for_timeout(300);pg.screenshot(path='out/appinfo.png');ok('<img' in pg.inner_text('.long') and pg.locator('.long img').count()==0,'app text cannot run code');pg.click('dialog >> text=Close')
+  bump=True;pg.evaluate("S.apps=null;loadMine()");pg.wait_for_selector('#aUp:visible',timeout=3000);pg.click('#aMine');pg.wait_for_selector('text=Update ready');pg.click('#aUp');pg.wait_for_timeout(1200);ok('Version UID: v1b' in f['/ext/apps_manifests/metronome.fim'].decode(),'app update');
+  pg.click('[aria-label="Open Metronome"]');pg.wait_for_timeout(400);ok(mk.launched==('/ext/apps/Media/metronome.fap',''),'opens app on Flipper');mk.launched=None
+  pg.click('nav [data-go=apps]');pg.click('[aria-label="Remove Metronome"]');pg.click('dialog .main');pg.wait_for_timeout(500);ok('/ext/apps/Media/metronome.fap' not in f and '/ext/apps_manifests/metronome.fim' not in f and '/ext/apps/Tools/game.fap' in f,'app removed, others kept')
+  pg.click('nav [data-go=themes]');pg.wait_for_selector('.card >> text=Ocean');ok(not pg.is_visible('#tNote'),'no theme warning on Momentum');pg.click('#tGrid .main');pg.wait_for_selector('text=To turn it on');ok(f['/ext/asset_packs/Deep/Anims/a/frame_0.bm']==b'12345' and '/ext/.tmp/tacklebox/deep.tar.gz' not in f,'theme installed');pg.click('text=Got it');pg.wait_for_selector('#tGrid >> text=Remove')
+  pg.click('nav [data-go=remotes]');pg.wait_for_selector('text=Samsung QLED');pg.fill('#rQ','lg');pg.wait_for_timeout(100);ok(pg.locator('#rList li').count()==1,'remote search');pg.screenshot(path='out/remotes.png');pg.click('#rList >> text=Add');pg.wait_for_timeout(500);ok(f.get('/ext/infrared/LG_C1.ir')==IR.encode(),'remote added')
+  pg.click('nav [data-go=files]');pg.evaluate('showFiles(null)');pg.click('.cats button:nth-child(2)');pg.click('[aria-label="Use remote LG_C1.ir"]');pg.click('dialog >> text=Vol up');pg.wait_for_timeout(500);ok(mk.launched==('Infrared','RPC') and mk.loaded=='/ext/infrared/LG_C1.ir' and mk.pressed==['Vol_up','^'],'remote control from computer');pg.click('text=Done');pg.wait_for_timeout(300);ok(mk.launched is None,'remote closes')
+  pg.click('.open >> text=LG_C1.ir');pg.wait_for_selector('dialog textarea');pg.fill('dialog textarea',IR+'name: Mute\n');pg.screenshot(path='out/edit.png');pg.click('text=Save to Flipper');pg.wait_for_timeout(400);ok(f['/ext/infrared/LG_C1.ir'].endswith(b'Mute\n'),'edit text file')
+  pg.check('[aria-label="Select LG_C1.ir"]');pg.check('[aria-label="Select tv.ir"]')
+  with pg.expect_download() as dl:pg.click('text=Save as .zip')
+  ok(sorted(zipfile.ZipFile(dl.value.path()).namelist())==['LG_C1.ir','tv.ir'],'save many');pg.wait_for_timeout(200);pg.screenshot(path='out/files2.png');pg.uncheck('[aria-label="Select tv.ir"]');pg.click('.bulk >> text=Delete');pg.click('dialog .main');pg.wait_for_timeout(500);ok('/ext/infrared/LG_C1.ir' not in f and '/ext/infrared/tv.ir' in f,'delete only the selected')
+  pg.click('nav [data-go=studio]');pg.click('#pText');pg.fill('dialog input','GG');pg.click('dialog .main');pg.click('#pLive');pg.wait_for_timeout(400);v=bytes(mk.vd);ok(any(v),'drawing shown on Flipper');r=pg.locator('#paint').bounding_box();pg.mouse.move(r['x']+20,r['y']+20);pg.mouse.down();pg.mouse.move(r['x']+200,r['y']+30,steps=5);pg.mouse.up();pg.wait_for_timeout(500);ok(mk.vd!=v,'live drawing follows');pg.set_input_files('#pImgF',dict(name='a.png',mimeType='image/png',buffer=png('zz',300,200)));pg.wait_for_timeout(300);pg.click('#pUndo');pg.screenshot(path='out/studio.png');pg.click('#pLive');pg.wait_for_timeout(300);ok(mk.vd is None,'screen returns to normal')
+  pg.click('#nSend');pg.click('dialog .main');pg.wait_for_timeout(500);ok(b'Filetype: Flipper Music Format\nVersion: 0\nBPM: 120\nDuration: 8\nOctave: 5\nNotes: C, E, G' in f.get('/ext/apps_data/music_player/Tide song.fmf',b''),'tune sent')
+  pg.fill('#nNotes','C, H');pg.click('#nPlay');ok('not a note' in pg.inner_text('dialog'),'bad notes explained');pg.click('text=Got it')
+  pg.click('nav [data-go=home]');pg.click('#rec');pg.wait_for_timeout(900)
+  with pg.expect_download() as dl:pg.click('#rec')
+  ok(os.path.getsize(dl.value.path())>500,'screen recording')
+  pg.check('#adv');pg.click('nav [data-go=tools]');pg.click('#duB');pg.wait_for_selector('.du');pg.click('#cliB');pg.wait_for_timeout(600);pg.fill('#cliI','help');pg.press('#cliI','Enter');pg.wait_for_function("()=>document.querySelector('#term').textContent.includes('pong help')");pg.screenshot(path='out/tools2.png',full_page=False);ok('help' in mk.typed,'command line');mk.stop=True;mk.down=1;pg.click('#cliB');pg.wait_for_function("()=>S.dev&&!S.cli",timeout=15000);ok(True,'back from command line')
+  pg.click('#looks >> text=Violet');pg.keyboard.press('Control+k');pg.keyboard.type('firm');pg.wait_for_timeout(100);pg.keyboard.press('Enter');pg.wait_for_timeout(300);ok(pg.is_visible('#firmware'),'quick search');pg.screenshot(path='out/violet.png');pg.evaluate("look('Orange')")
   mk.down=1;mk.stop=True;pg.click('nav [data-go=home]');pg.wait_for_selector('text=Plug in your Flipper');pg.wait_for_function("()=>document.querySelector('#heroT').textContent==='Bloop'",timeout=15000);ok(True,'unplug + replug')
   pg.reload();pg.wait_for_timeout(1500);print('after reload:',pg.inner_text('#heroT'),'|',st.inner_text())
   ok(not errs,'no script errors '+str(errs))
