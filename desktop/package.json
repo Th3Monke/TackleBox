@@ -1,7 +1,7 @@
 {
   "name": "tacklebox",
   "productName": "Tacklebox",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "The easy all-in-one desktop app for Flipper Zero",
   "author": "th3monke",
   "main": "main.js",
@@ -35,7 +35,7 @@
     "publish": null,
     "portable": {
       "artifactName": "Tacklebox.exe",
-      "unpackDirName": "tacklebox-2.0.0"
+      "unpackDirName": "tacklebox-2.1.0"
     }
   }
 }

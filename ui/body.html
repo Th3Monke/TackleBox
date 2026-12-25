@@ -1,10 +1,11 @@
-<header id="bar"><div class="brand"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas>Tacklebox</div><button id="find" class="quiet">Search <kbd>Ctrl K</kbd></button><span class="ver">2.0.0</span><button id="wMin" class="win" aria-label="Minimize"><i class="mi"></i></button><button id="wMax" class="win" aria-label="Maximize"><i class="ma"></i></button><button id="wClose" class="win" aria-label="Close"><i class="cl"></i></button></header>
+<header id="bar"><button id="unpop" class="quiet">Back to full app</button><div class="brand"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas>Tacklebox</div><button id="find" class="quiet">Search <kbd>Ctrl K</kbd></button><span class="ver">2.1.0</span><button id="wMin" class="win" aria-label="Minimize"><i class="mi"></i></button><button id="wMax" class="win" aria-label="Maximize"><i class="ma"></i></button><button id="wClose" class="win" aria-label="Close"><i class="cl"></i></button></header>
 <nav aria-label="Main">
  <button data-go="home">My Flipper</button><button data-go="apps">Apps</button><button data-go="themes">Themes</button><button data-go="remotes">Remotes</button><button data-go="import">Import</button><button data-go="files">Files</button><button data-go="studio">Studio</button><button data-go="firmware">Firmware</button><button data-go="backup">Backup</button><button data-go="tools">Tools</button>
  <label class="adv"><input type="checkbox" id="adv">Advanced mode</label>
 </nav>
 <main>
 <section id="home">
+ <div class="tb" id="tbHome"><canvas id="tbPrev" width="128" height="64" aria-hidden="true"></canvas><div class="grow"><h2>Try the Tacklebox theme!</h2><p>Give your Flipper a whole new look. An anglerfish moves in, with deep sea scenes and new icons.</p><div class="row"><button class="tbGo">Turn on Tacklebox Mode</button><button class="quiet" id="tbHide">Hide this</button></div></div></div>
  <div class="stage off" id="stage">
   <div class="device"><canvas id="lcd" width="128" height="64" role="img" aria-label="Flipper screen"></canvas>
    <div class="pad" id="pad">
@@ -16,7 +17,7 @@
  </div>
  <div id="homeOn" hidden>
   <dl class="facts" id="facts"></dl>
-  <div class="row"><button class="main" data-go="apps">Get apps</button><button data-go="import">Import files</button><button data-go="firmware">Update firmware</button><button id="shot">Save screenshot</button><button id="rec">Record screen</button><button id="full">Full screen</button></div>
+  <div class="row"><button class="main" data-go="apps">Get apps</button><button data-go="import">Import files</button><button data-go="firmware">Update firmware</button><button id="shot">Save screenshot</button><button id="rec">Record screen</button><button id="full">Full screen</button><button id="pop" hidden>Pop out</button></div>
  </div>
  <div id="homeOff" class="box"><h2>Not showing up?</h2><ul class="steps"><li>Close qFlipper and any Flipper web page. Only one app can use the Flipper at a time.</li><li>Unlock the Flipper and go back to its home screen.</li><li>Try another cable or USB port. Some cables only charge.</li></ul></div>
 </section>
@@ -24,10 +25,11 @@
 <section id="apps" hidden class="wideS">
  <div class="head"><h1>Apps</h1><div class="row"><button class="chip" id="aAll" aria-pressed="true">Catalog</button><button class="chip" id="aMine" aria-pressed="false">Installed</button><button class="main" id="aUp" hidden>Update all</button></div></div>
  <div class="row" id="aBar"><input type="search" id="aQ" class="grow" placeholder="Search the official app catalog" aria-label="Search apps"><select id="aSort" aria-label="Sort apps"><option value="updated_at">Recently updated</option><option value="created_at">Newest</option><option value="name">A to Z</option></select></div>
- <div class="chips" id="aChips"></div><ul class="grid" id="aGrid"></ul><button id="aMore" hidden>Show more apps</button>
+ <div id="packBox"><h2>Starter packs</h2><div class="cats" id="packs"></div></div><div class="chips" id="aChips"></div><ul class="grid" id="aGrid"></ul><button id="aMore" hidden>Show more apps</button>
 </section>
 <section id="themes" hidden class="wideS">
- <h1>Themes</h1><p class="lead">New animations, icons and fonts for your Flipper, from the Momentum community.</p><div class="note" id="tNote" hidden><p>Themes need Momentum firmware. Your Flipper runs the official one.</p><button data-go="firmware">Get Momentum</button></div>
+ <div class="tbBig"><canvas id="tbBig" width="128" height="64" role="img" aria-label="Preview of the Tacklebox theme"></canvas><div><h1>Tacklebox theme</h1><p>Like new firmware, without the risk of one. A hungry anglerfish lives on your home screen, and the menus change to match.</p><div class="chips" id="tbChips"></div><button class="tbGo">Turn on Tacklebox Mode</button><p class="px" id="tbOn" hidden>It is on. Enjoy the deep.</p><button id="tbOff" hidden>Turn it off</button></div></div>
+ <h2>More themes</h2><p class="lead">Animations, icons and fonts from the Momentum community.</p><div class="note" id="tNote" hidden><p>Themes need Momentum firmware. Your Flipper runs the official one.</p><button data-go="firmware">Get Momentum</button></div>
  <input type="search" id="tQ" placeholder="Search themes" aria-label="Search themes"><ul class="grid" id="tGrid"></ul>
 </section>
 <section id="remotes" hidden>
@@ -40,6 +42,10 @@
  <canvas id="paint" width="128" height="64" aria-label="Drawing, 128 by 64 pixels"></canvas>
  <div class="row"><button class="chip" id="pPen" aria-pressed="true">Pen</button><button class="chip" id="pErase">Eraser</button><select id="pSize" aria-label="Pen size"><option value="1">Thin</option><option value="3">Medium</option><option value="6">Thick</option></select><button id="pUndo">Undo</button><button id="pText">Text</button><button id="pImg">Picture</button><input type="file" id="pImgF" accept="image/*" hidden><button id="pInv">Invert</button><button id="pClear">Clear</button></div>
  <div class="row" style="margin-top:10px"><button class="main" id="pLive">Show on Flipper</button><button id="pGrab">Copy Flipper screen</button><button id="pSave">Save as PNG</button></div>
+ <div class="box" id="gBox" style="margin-top:26px"><h2>GIF to Flipper</h2><p>Pick a GIF or picture. Simple ones with strong shapes look best.</p><button class="main" id="gPick">Choose a GIF</button><input type="file" id="gFile" accept="image/gif,image/webp,image/png,image/jpeg,image/apng" hidden>
+ <div id="gTools" hidden><canvas id="gPrev" width="128" height="64" role="img" aria-label="Animation preview"></canvas><p class="sub" id="gCut" hidden>Shortened to the frames a Flipper can hold.</p>
+ <div class="row"><label>Style <select id="gStyle"><option value="dots">Dots</option><option value="solid">Solid</option></select></label><label>Size <select id="gFit"><option value="fit">Show it all</option><option value="fill">Fill the screen</option></select></label><label>Brightness <input type="range" id="gLight" min="-120" max="120" value="0"></label><label>Speed <input type="number" id="gSpeed" min="1" max="15"></label><button class="chip" id="gInv" aria-pressed="false">Invert</button></div>
+ <div class="row" style="margin-top:12px"><button class="main" id="gHome">Make it my home screen</button><button id="gPlay">Play on Flipper</button></div></div><button id="myOff" hidden style="margin-top:12px">Stop using my animations</button></div>
  <div class="box" style="margin-top:26px"><h2>Tunes</h2><p>Write notes from A to G with commas between them. P is a pause, # is sharp, a number in front is the length and a number after is the octave.</p>
  <div class="row"><label>Start from <select id="nPick"></select></label><label>Speed <input type="number" id="nBpm" min="30" max="400"></label><label>Length <input type="number" id="nDur" min="1" max="32"></label><label>Octave <input type="number" id="nOct" min="2" max="7"></label></div><textarea id="nNotes" rows="3" aria-label="Notes" spellcheck="false"></textarea><div class="row"><button id="nPlay">Play here</button><button class="main" id="nSend">Send to Flipper</button></div></div>
 </section>
@@ -82,5 +88,5 @@
  <div class="advOnly box"><h2>Device details</h2><dl class="facts" id="allInfo"></dl><div class="row"><button id="tDfu">Restart in recovery mode (DFU)</button></div></div>
 </section>
 </main>
-<footer><div class="bar"><button id="logB" aria-expanded="false">Logs</button><div id="status" role="status">Starting…</div></div><div id="log" hidden tabindex="0"></div></footer>
+<footer><div class="bar"><button id="logB" aria-expanded="false">Logs</button><div id="status" role="status">Starting…</div><button id="undo" class="main" hidden>Undo</button></div><div id="log" hidden tabindex="0"></div></footer>
 <dialog id="dlg"></dialog>

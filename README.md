@@ -6,16 +6,22 @@
 
 ## What it does
 
+- **Tacklebox Mode:** one button gives your Flipper the anglerfish theme, with Momentum added if you need it
 - **Apps:** search the official Flipper catalog, install, update, open and remove
-- **Themes:** browse and install Momentum asset packs
+- **Starter packs:** install a set of apps in one click
+- **Themes:** browse Momentum asset packs, install them and turn them on
 - **Remotes:** thousands of TV, fan, AC and speaker remotes from Flipper-IRDB, and use them from your computer
 - **Firmware:** Momentum or official in one click, checked before installing
+- **GIF to Flipper:** turn a GIF into a home screen animation
 - **Studio:** draw on the Flipper screen live, turn pictures into pixels, write tunes
 - **Files:** drag and drop import, text editor, search, save or delete many at once
+- **Undo delete:** deleted files stay on your PC for 30 days
 - **Backup:** one .zip. Restoring never replaces your files
-- **Live screen:** control your Flipper, take screenshots, record video
+- **Live screen:** control your Flipper, take screenshots, record video, or pop it out on top of other windows
 - **Tools:** find my Flipper, set the clock, SD card check, app colors
 - **Advanced mode:** command line, test builds, install from a .tgz, whole SD card, device details
+
+![The Tacklebox theme](docs/theme.png)
 
 ![App catalog with sample apps](docs/apps.png)
 
@@ -48,13 +54,14 @@ npx electron-builder@26 --win --x64
 ```
 
 - `ui/` is the app itself: plain HTML, CSS and JavaScript
+- `theme/` draws the anglerfish theme (`pip install pillow numpy heatshrink2`, then `python build_theme.py out`)
 - `go/` is a small helper that finds the Flipper on USB and reaches a short list of allowed websites
 - `desktop/` is the window
 - `test/` runs everything against a simulated Flipper
 
 ## Good to know
 
-- Version 2 was tested on a simulated Flipper. Import a small file before you install firmware.
+- Version 2.1 was tested on a simulated Flipper. Import a small file before you install firmware.
 - Brand-new Flipper? Do its first update in qFlipper, which also sets your radio region.
 - If a firmware install goes wrong, use the repair option in [qFlipper](https://flipper.net/pages/downloads).
 - Only use your Flipper on things you own or have permission to test, and follow your local radio rules.

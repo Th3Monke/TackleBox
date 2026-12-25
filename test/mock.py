@@ -5,7 +5,7 @@ from google.protobuf.internal.decoder import _DecodeVarint32
 from google.protobuf.internal.encoder import _VarintBytes
 class Mock:
   def __init__(s,portfile):
-    s.pf=portfile;s.fs={'/ext':None,'/ext/subghz':None,'/ext/infrared':None,'/ext/infrared/tv.ir':b'TV'*3000,'/ext/nfc':None};s.fw='1.5.1';s.fork='Official';s.keys=[];s.clock=None;s.alerts=0;s.updated=None;s.corrupt=0;s.sessions=0;s.vd=None;s.pressed=[];s.launched=None;s.loaded=None;s.typed=[]
+    s.pf=portfile;s.fs={'/int':None,'/int/.momentum_settings.txt':b'asset_pack: OldPack\nanim_speed: 100\n','/ext':None,'/ext/subghz':None,'/ext/infrared':None,'/ext/infrared/tv.ir':b'TV'*3000,'/ext/nfc':None};s.fw='1.5.1';s.fork='Official';s.keys=[];s.clock=None;s.alerts=0;s.updated=None;s.corrupt=0;s.sessions=0;s.vd=None;s.pressed=[];s.launched=None;s.loaded=None;s.typed=[];s.boots=[]
     s.m=None;threading.Thread(target=s.run,daemon=True).start()
   def run(s):
     while True:
@@ -46,7 +46,7 @@ class Mock:
         elif k=='storage_info_request':s.send(i,storage_info_response=S.InfoResponse(total_space=31*10**9,free_space=20*10**9))
         elif k=='storage_list_request':
           if r.path not in fs:s.send(i,7);continue
-          L=[S.File(type=1 if v is None else 0,name=q.rsplit('/',1)[1],size=len(v or b'')) for q,v in fs.items() if par(q)==r.path and q!='/ext']
+          L=[S.File(type=1 if v is None else 0,name=q.rsplit('/',1)[1],size=len(v or b'')) for q,v in fs.items() if par(q)==r.path and q not in('/ext','/int')]
           if not L:s.send(i);continue
           for j in range(0,len(L),2):s.send(i,nxt=j+2<len(L),storage_list_response=S.ListResponse(file=L[j:j+2]))
         elif k=='storage_stat_request':s.send(i,storage_stat_response=S.StatResponse(file=S.File(size=1))) if r.path in fs else s.send(i,7)
@@ -80,7 +80,7 @@ class Mock:
         elif k=='system_update_request':s.updated=r.update_manifest;assert r.update_manifest in fs;s.send(i,system_update_response=type(F.Main().system_update_response)(code=0))
         elif k=='system_reboot_request':
           if r.mode==2:s.fw='mntm-012';s.fork='Momentum'
-          raise OSError('reboot %d'%r.mode)
+          s.boots.append(r.mode);raise OSError('reboot %d'%r.mode)
         elif k=='app_start_request':s.launched=(r.name,r.args);s.send(i)
         elif k=='app_exit_request':s.launched=None;s.send(i)
         elif k=='app_load_file_request':s.loaded=r.path;s.send(i)

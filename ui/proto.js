@@ -83,7 +83,7 @@ class SerialLink{constructor(port){this.port=port}
  async close(){try{await this.r.cancel();this.r.releaseLock();this.w.releaseLock();await this.port.close()}catch(e){}}}
 // Pretend Flipper for looking around
 class Demo{
- constructor(){this.fs=new Map();const d=p=>this.fs.set(p,null),f=(p,t)=>this.fs.set(p,new TextEncoder().encode(t));d('/ext');d('/ext/apps_data');
+ constructor(){this.fs=new Map();const d=p=>this.fs.set(p,null),f=(p,t)=>this.fs.set(p,new TextEncoder().encode(t));d('/ext');d('/ext/apps_data');d('/int');
   for(const c of CATS)d('/ext/'+c.dir);d('/ext/subghz/assets');d('/ext/apps/Tools');f('/ext/infrared/Living_room_TV.ir','Filetype: IR signals file\nVersion: 1\n#\nname: Power\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 08 00 00 00\n#\nname: Vol_up\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 02 00 00 00\n#\nname: Vol_dn\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 03 00 00 00\n#\nname: Mute\ntype: parsed\nprotocol: NEC\naddress: 04 00 00 00\ncommand: 09 00 00 00\n');f('/ext/infrared/Bedroom_fan.ir','Filetype: IR signals file\nVersion: 1\n#\nname: Power\ntype: parsed\nprotocol: NEC\naddress: 01 00 00 00\ncommand: 02 00 00 00\n');f('/ext/nfc/Test_tag.nfc','Filetype: Flipper NFC device\n');f('/ext/badusb/demo_windows.txt','REM Example script\n');this.fw='1.5.1';this.mntm=false;this.sel=0}
  async info(){return{firmware_api_major:'88',firmware_api_minor:'2',hardware_name:'Demo',hardware_model:'Flipper Zero',hardware_target:'7',firmware_version:this.fw,firmware_origin_fork:this.mntm?'Momentum':'Official'}}
  async power(){return{charge_level:'84'}} async storage(){return{total:31e9,free:27.4e9}}
@@ -98,6 +98,6 @@ class Demo{
   const p=x.getImageData(0,0,128,64).data,b=new Uint8Array(1024);for(let i=0;i<8192;i++)if(p[i*4]<128)b[(i>>10)*128+i%128]|=1<<((i>>7)&7);this.onframe(b,0)}
  async md5(p){return md5(await this.read(p))} async launch(){} async exitApp(){} async loadFile(){} async press(){} async release(){}
  async untar(t,out){for(const f of tarRead(await inflate(await this.read(t),'gzip'))){const q=(out+'/'+f.path).split('/');for(let i=3;i<q.length;i++)await this.mkdir(q.slice(0,i).join('/'));this.fs.set(q.join('/'),f.data)}}
- async show(b){this.onframe&&this.onframe(b,0)} async unshow(){this.draw()}
+ async show(b){const f=new Uint8Array(1024);for(let i=0;i<8192;i++)if(b[i>>3]>>(i&7)&1)f[(i>>10)*128+i%128]|=1<<((i>>7)&7);this.onframe&&this.onframe(f,0)} async unshow(){this.draw()}
  async cli(on){this.oncli=on;on('Demo Flipper command line\r\nType help\r\n\r\n>: ')} async type(t){const c=t.trim();this.oncli(c+'\r\n'+(c==='help'?'help  date  uptime\r\n':c==='date'?new Date().toLocaleString()+'\r\n':c==='uptime'?'Uptime: 0h12m\r\n':c?'This is only a demo\r\n':'')+'\r\n>: ')}
  async alert(){} async clock(){} async reboot(){} async prepareUpdate(){} }

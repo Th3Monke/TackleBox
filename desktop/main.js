@@ -3,7 +3,7 @@ const { app, BrowserWindow, ipcMain, shell, Menu } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 
-let win, helper;
+let win, helper, full;
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 
@@ -45,6 +45,8 @@ ipcMain.on('win', (e, what) => {
   if (!win || e.sender !== win.webContents) return;
   if (what === 'min') win.minimize();
   if (what === 'max') win.isMaximized() ? win.unmaximize() : win.maximize();
+  if (what === 'mini') { full = win.getBounds(); if (win.isMaximized()) win.unmaximize(); win.setMinimumSize(360, 210); win.setSize(500, 262); win.setAlwaysOnTop(true, 'floating'); }
+  if (what === 'full') { win.setAlwaysOnTop(false); win.setMinimumSize(860, 600); if (full) win.setBounds(full); }
   if (what === 'close') win.close();
 });
 app.on('window-all-closed', () => app.quit());

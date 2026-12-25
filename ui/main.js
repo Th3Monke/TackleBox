@@ -163,11 +163,11 @@ function paintFw(){const same=(k,v)=>S.dev&&v&&S.info.firmware_version===v.versi
  const more=[];for(const k in FW)for(const c of['release-candidate','development']){const v=S.fw[k]&&S.fw[k][c];if(v)more.push(el('li',{},el('div',{class:'grow'},`${FW[k].name}: ${CH[c].toLowerCase()} ${v.version}`,el('span',{class:'sub'},day(v.date))),el('button',{disabled:!S.dev,onclick:()=>install(k,c)},'Install')))}$('#fwMore').replaceChildren(...(more.length?more:[el('li',{},'Test builds show here when you are online.')]))}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 $('#fwFile').onclick=()=>$('#fwFileF').click();$('#fwFileF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)install(null,null,f)};
-async function install(src,ch,file){if(!S.dev||S.busy)return;const v=src&&S.fw[src][ch],label=file?file.name:`${FW[src].name} ${v.version}`;
+async function install(src,ch,file,quiet){if(!S.dev||S.busy)return;const v=src&&S.fw[src][ch],label=file?file.name:`${FW[src].name} ${v.version}`;
  const bat=+(S.power.charge_level??100);if(bat<10)return tell('Charge your Flipper first',`The battery is at ${bat}%. Leave it plugged in until it reaches at least 25%, then install.`);
  if(!S.store||!S.store.total)return tell('Put in an SD card','Firmware installs from the SD card, and your Flipper does not see one.');
  if(!S.demo&&S.info.hardware_target&&S.info.hardware_target!=='7')return tell('This is not a Flipper Zero','These firmware files only work on the Flipper Zero.');
- const r=await ask({title:`Install ${label}?`,body:['It takes about 5 to 10 minutes. Your saved files stay on the SD card.',bat<25?`Battery is at ${bat}%. Keep the cable in the whole time.`:'Keep the cable in the whole time.',...(src==='momentum'?['Momentum is a community project. It can do things the official firmware blocks, so only use it on things you own and follow your local radio rules.']:[]),...(file?['Only install files from a source you trust.']:[])],yes:'Install',check:'Back up my files first'});if(!r)return;
+ const r=quiet?{check:true}:await ask({title:`Install ${label}?`,body:['It takes about 5 to 10 minutes. Your saved files stay on the SD card.',bat<25?`Battery is at ${bat}%. Keep the cable in the whole time.`:'Keep the cable in the whole time.',...(src==='momentum'?['Momentum is a community project. It can do things the official firmware blocks, so only use it on things you own and follow your local radio rules.']:[]),...(file?['Only install files from a source you trust.']:[])],yes:'Install',check:'Back up my files first'});if(!r)return;
  const ok=await job('Installing '+label,async p=>{const dev=S.dev,name=S.info.hardware_name;if(r.check)await makeBackup(p,false);let tgz;
   if(S.demo){for(const s of['Downloading','Checking the download','Copying to your Flipper','Your Flipper is installing it now'])for(let i=0;i<=10;i++){p.set(s,i/10);await sleep(60)}S.dev.mntm=src==='momentum';S.dev.fw=v?v.version:'custom';await refresh();return'done'}
   if(file)tgz=new Uint8Array(await file.arrayBuffer());else{tgz=await download(v.url,p,'Downloading '+label,v.sha)}
@@ -180,7 +180,7 @@ async function install(src,ch,file){if(!S.dev||S.busy)return;const v=src&&S.fw[s
   p.set('Your Flipper is installing it now');p.note('Watch its screen. It restarts by itself, then reconnects here. Do not unplug it.');
   const end=Date.now()+15*60e3;let gone=false;const t0=Date.now();while(Date.now()<end){await sleep(400);if(S.dev!==dev)gone=true;if(!gone&&Date.now()-t0>30000)throw Error('The Flipper did not restart. Open Settings on it, restart it, then try again.');if(gone&&S.dev&&S.info.firmware_version)return'done';if(gone&&!HELP&&!link)await autoSerial()}
   throw Error('Tacklebox lost sight of the Flipper. If its screen looks normal, unplug it and plug it back in.')});
- if(ok){say('Your Flipper now runs '+fwName(S.info));tell('Firmware installed',`Your Flipper now runs ${fwName(S.info)}.`)}}
+ if(ok){say('Your Flipper now runs '+fwName(S.info));if(!quiet)tell('Firmware installed',`Your Flipper now runs ${fwName(S.info)}.`)}return ok}
 
 /* tools */
 $('#shot').onclick=()=>{const c=el('canvas');c.width=lcd.width*8;c.height=lcd.height*8;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(lcd,0,0,c.width,c.height);c.toBlob(b=>{save(b,`Flipper screen ${stamp()}.png`);say('Screenshot saved to your Downloads')})};
