@@ -1,0 +1,60 @@
+<nav aria-label="Main">
+ <div class="brand"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas>Tacklebox</div>
+ <button data-go="home">My Flipper</button><button data-go="import">Import</button><button data-go="files">Files</button><button data-go="firmware">Firmware</button><button data-go="backup">Backup</button><button data-go="tools">Tools</button>
+ <label class="adv"><input type="checkbox" id="adv">Advanced mode</label>
+</nav>
+<main>
+<section id="home">
+ <div class="stage off" id="stage">
+  <div class="device"><canvas id="lcd" width="128" height="64" role="img" aria-label="Flipper screen"></canvas>
+   <div class="pad" id="pad">
+    <button data-k="0" style="grid-area:1/2" aria-label="Up">▲</button><button data-k="3" style="grid-area:2/1" aria-label="Left">◀</button><button data-k="4" class="ok" style="grid-area:2/2" aria-label="OK">OK</button><button data-k="2" style="grid-area:2/3" aria-label="Right">▶</button><button data-k="1" style="grid-area:3/2" aria-label="Down">▼</button><button data-k="5" class="back" aria-label="Back">Back</button>
+   </div></div>
+  <div class="cable"></div>
+  <h1 id="heroT">Plug in your Flipper</h1><p id="heroP">Use a USB cable that can carry data. Tacklebox finds it by itself.</p>
+  <div class="row" style="justify-content:center;margin-top:14px" id="heroB"><button class="main" id="connect" hidden>Connect</button><button id="demo">Look around without one</button></div>
+ </div>
+ <div id="homeOn" hidden>
+  <dl class="facts" id="facts"></dl>
+  <div class="row"><button class="main" data-go="import">Import files</button><button data-go="firmware">Update firmware</button><button id="shot">Save screenshot</button></div>
+ </div>
+ <div id="homeOff" class="box"><h2>Not showing up?</h2><ul class="steps"><li>Close qFlipper and any Flipper web page. Only one app can use the Flipper at a time.</li><li>Unlock the Flipper and go back to its home screen.</li><li>Try another cable or USB port. Some cables only charge.</li></ul></div>
+</section>
+
+<section id="import" hidden>
+ <h1>Import files</h1><p class="lead">Drop them in and Tacklebox picks the right folder on your Flipper.</p>
+ <div class="drop" id="drop"><h2>Drop files or folders here</h2><p>Remotes, cards, scripts, apps, anything for your Flipper.</p><button class="main" id="pick">Choose files</button><input type="file" id="pickF" multiple hidden></div>
+ <ul class="list" id="queue"></ul>
+ <div id="sendBox" hidden><label class="check"><input type="checkbox" id="replace">Replace files that have the same name (otherwise both are kept)</label><div class="row"><button class="main" id="send">Send to Flipper</button><button id="clearQ">Clear list</button></div></div>
+</section>
+
+<section id="files" hidden><h1>Files</h1><div id="filesBody"></div></section>
+
+<section id="firmware" hidden>
+ <h1>Firmware</h1><p class="lead">Firmware is the software that runs your Flipper. Pick one and Tacklebox downloads, checks and installs it. You can switch back any time.</p>
+ <p class="note" id="fwNow">Plug in your Flipper to see what it runs now.</p>
+ <div class="fw">
+  <article class="pick"><span class="tag px">Recommended for more features</span><h2>Momentum</h2><span class="sub" id="vM">Checking latest version…</span>
+   <ul style="margin-top:12px"><li>Way more apps already installed</li><li>Themes, animations and menu styles</li><li>More Sub-GHz and NFC support</li><li>Extra Bluetooth tools and settings</li></ul><p class="sub">Made by the community, not by Flipper Devices. <a href="https://momentum-fw.dev/" target="_blank" rel="noopener">See all features</a></p><button data-fw="momentum:release" disabled>Install Momentum</button></article>
+  <article><h2>Official</h2><span class="sub" id="vO">Checking latest version…</span><ul style="margin-top:12px"><li>Made by Flipper Devices</li><li>Simple and well tested</li><li>Best if you want it stock</li></ul><button data-fw="official:release" disabled>Install Official</button></article>
+ </div>
+ <div class="box advOnly"><h2>Other versions</h2><p>Test builds get new things first and can have bugs.</p><ul class="list" id="fwMore"></ul><div class="row"><button id="fwFile">Install from a .tgz file</button><input type="file" id="fwFileF" accept=".tgz,.gz" hidden></div></div>
+</section>
+
+<section id="backup" hidden>
+ <h1>Backup</h1><p class="lead">Save a copy of your Flipper's files to this computer as one .zip. Restoring adds back what's missing and never deletes or replaces anything.</p>
+ <label class="check"><input type="checkbox" id="bkApps">Include apps (bigger and slower)</label>
+ <div class="row"><button class="main" id="bk">Back up now</button><button id="rs">Restore from a backup</button><input type="file" id="rsF" accept=".zip" hidden></div>
+</section>
+
+<section id="tools" hidden>
+ <h1>Tools</h1><ul class="list">
+ <li><div class="grow">Find my Flipper<span class="sub">Makes it beep, flash and buzz</span></div><button id="tAlert">Ring it</button></li>
+ <li><div class="grow">Set the clock<span class="sub">Copies the time from this computer</span></div><button id="tClock">Set clock</button></li>
+ <li><div class="grow">Restart<span class="sub">Fixes most frozen or odd behavior</span></div><button id="tBoot">Restart Flipper</button></li>
+ <li><div class="grow">Get more apps<span class="sub">Opens the official app catalog in a new window. Close Tacklebox before connecting there.</span></div><a class="px" href="https://lab.flipper.net/apps" target="_blank" rel="noopener">Open catalog</a></li></ul>
+ <div class="advOnly box"><h2>Device details</h2><dl class="facts" id="allInfo"></dl><div class="row"><button id="tDfu">Restart in recovery mode (DFU)</button></div></div>
+</section>
+</main>
+<footer><div class="bar"><button id="logB" aria-expanded="false">Logs</button><div id="status" role="status">Starting…</div></div><div id="log" hidden tabindex="0"></div></footer>
+<dialog id="dlg"></dialog>

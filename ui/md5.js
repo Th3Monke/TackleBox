@@ -1,0 +1,4 @@
+function md5(b){const K=md5.K||(md5.K=Int32Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*2**32)|0)),R=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+ const n=b.length,L=((n+8>>6)+1)*64,m=new Uint8Array(L);m.set(b);m[n]=128;const v=new DataView(m.buffer);v.setUint32(L-8,n*8>>>0,true);v.setUint32(L-4,Math.floor(n/2**29),true);let A=0x67452301,B=0xefcdab89|0,C=0x98badcfe|0,D=0x10325476;const w=new Int32Array(m.buffer);
+ for(let o=0;o<L/4;o+=16){let a=A,b=B,c=C,d=D;for(let i=0;i<64;i++){let f,g;const q=i>>4;if(q===0){f=b&c|~b&d;g=i}else if(q===1){f=d&b|~d&c;g=5*i+1&15}else if(q===2){f=b^c^d;g=3*i+5&15}else{f=c^(b|~d);g=7*i&15}f=f+a+K[i]+w[o+g]|0;a=d;d=c;c=b;const s=R[q*4+(i&3)];b=b+(f<<s|f>>>32-s)|0}A=A+a|0;B=B+b|0;C=C+c|0;D=D+d|0}
+ const r=new DataView(new ArrayBuffer(16));[A,B,C,D].forEach((x,i)=>r.setInt32(i*4,x,true));return[...new Uint8Array(r.buffer)].map(x=>x.toString(16).padStart(2,'0')).join('')}
