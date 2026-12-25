@@ -85,10 +85,11 @@ let ws,link=null,tries=0;
 async function handshake(l,retry){const d=new Flipper(l);l.flipper=d;say('Found your Flipper. Connecting…');try{await d.start();tries=0;await attach(d,false)}catch(e){d.fail(e);if(S.dev===d)detach();if(link!==l)return;log('Connect: '+e.message);say(++tries>2?'Your Flipper is not answering. Restart it: hold Left and Back for a few seconds.':'Trying again…');retry()}}
 function helper(){ws=new WebSocket(`ws://${location.host}/ws?t=${TB_TOKEN}`);ws.binaryType='arraybuffer';
  ws.onopen=()=>say('Waiting for your Flipper…');
- ws.onmessage=e=>{if(typeof e.data!=='string'){link&&link.ondata&&link.ondata(new Uint8Array(e.data));return}const m=JSON.parse(e.data);
-  if(m.t==='ack')link&&link.ack();
-  else if(m.t==='open'){if(S.demo)detach();const l=link=new HelperLink(ws);log('USB port '+m.port);handshake(l,()=>setTimeout(()=>ws.readyState===1&&ws.send('{"t":"reset"}'),800))}
-  else if(m.t==='closed'){if(link){link.close();const d=link.flipper;link=null;if(d)d.fail(Error('The Flipper was unplugged.'));if(S.dev&&S.dev===d)detach(S.updating?null:'Flipper unplugged. Waiting for it to come back…')}}
+ ws.onmessage=e=>{if(typeof e.data!=='string'){link&&!link.ble&&link.ondata&&link.ondata(new Uint8Array(e.data));return}const m=JSON.parse(e.data);
+  if(m.t==='ack')link&&link.ack&&link.ack();
+  else if(m.t==='open'){if(S.demo)detach();if(link&&link.ble)link.close();const l=link=new HelperLink(ws);log('USB port '+m.port);handshake(l,()=>setTimeout(()=>ws.readyState===1&&ws.send('{"t":"reset"}'),800))}
+  else if(m.t==='phone')phoneMsg(m.m);
+  else if(m.t==='closed'){if(link&&!link.ble){link.close();const d=link.flipper;link=null;if(d)d.fail(Error('The Flipper was unplugged.'));if(S.dev&&S.dev===d)detach(S.updating?null:'Flipper unplugged. Waiting for it to come back…')}}
   else if(m.t==='busy')say('Another app is using your Flipper. Close qFlipper or its web page.')
   else if(m.t==='denied')say('This computer blocked access to the Flipper: '+m.why)};
  ws.onclose=()=>{if(link){link.close();link=null}detach();say('Tacklebox stopped. Close this window and open it again.')}}

@@ -7,6 +7,11 @@
 ## What it does
 
 - **Tacklebox Mode:** one button gives your Flipper the anglerfish theme, with Momentum added if you need it
+- **Control:** macros with keyboard shortcuts, a remote builder, a remote finder, and your phone as the remote
+- **Bluetooth (new, still being tested):** use the app without the cable
+- **Theme maker:** draw your own scenes and icons and share them as one file
+- **NFC tag maker, script helper and PC stats** on the Flipper screen
+- **Gear guide:** add-ons worth buying
 - **Apps:** search the official Flipper catalog, install, update, open and remove
 - **Starter packs:** install a set of apps in one click
 - **Themes:** browse Momentum asset packs, install them and turn them on
@@ -20,6 +25,8 @@
 - **Live screen:** control your Flipper, take screenshots, record video, or pop it out on top of other windows
 - **Tools:** find my Flipper, set the clock, SD card check, app colors
 - **Advanced mode:** command line, test builds, install from a .tgz, whole SD card, device details
+
+![Macros](docs/control.png)
 
 ![The Tacklebox theme](docs/theme.png)
 
@@ -61,7 +68,7 @@ npx electron-builder@26 --win --x64
 
 ## Good to know
 
-- Version 2.1 was tested on a simulated Flipper. Import a small file before you install firmware.
+- Version 3 was tested on a simulated Flipper, and Bluetooth has not been tried on a real one yet. Import a small file before you install firmware.
 - Brand-new Flipper? Do its first update in qFlipper, which also sets your radio region.
 - If a firmware install goes wrong, use the repair option in [qFlipper](https://flipper.net/pages/downloads).
 - Only use your Flipper on things you own or have permission to test, and follow your local radio rules.
@@ -69,4 +76,4 @@ npx electron-builder@26 --win --x64
 
 ## Credits
 
-Made by th3monke. Uses [Electron](https://www.electronjs.org/), [coder/websocket](https://github.com/coder/websocket), [go-serial](https://github.com/bugst/go-serial), [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB), and the Jersey 10 and Chakra Petch fonts (SIL Open Font License). Talks to the Flipper with its open [protobuf protocol](https://github.com/flipperdevices/flipperzero-protobuf).
+Made by th3monke. Uses [Electron](https://www.electronjs.org/), [coder/websocket](https://github.com/coder/websocket), [go-serial](https://github.com/bugst/go-serial), [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB), [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), and the Jersey 10, Silkscreen and Chakra Petch fonts (SIL Open Font License). Talks to the Flipper with its open [protobuf protocol](https://github.com/flipperdevices/flipperzero-protobuf).

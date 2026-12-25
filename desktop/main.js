@@ -1,5 +1,5 @@
 // Tacklebox desktop window. The Go helper finds the Flipper; this shows the app.
-const { app, BrowserWindow, ipcMain, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, globalShortcut } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 
@@ -28,6 +28,19 @@ app.whenReady().then(async () => {
   });
   win.once('ready-to-show', () => win.show());
   const session = win.webContents.session;
+  // Bluetooth: the app shows its own list of devices and asks for the pairing code.
+  let pickDevice = null;
+  win.webContents.on('select-bluetooth-device', (e, list, cb) => { e.preventDefault(); pickDevice = cb; win.webContents.send('bt', { list: list.map(d => ({ id: d.deviceId, name: d.deviceName })) }); });
+  ipcMain.on('bt-pick', (e, id) => { if (e.sender === win.webContents && pickDevice) { pickDevice(String(id || '')); pickDevice = null; } });
+  let pair = null;
+  session.setBluetoothPairingHandler((d, cb) => { pair = { cb, kind: d.pairingKind }; win.webContents.send('bt', { pin: d.pairingKind === 'providePin' ? 'type' : 'confirm', code: d.pin || '' }); });
+  ipcMain.on('bt-pin', (e, v) => { if (e.sender !== win.webContents || !pair) return; const p = pair; pair = null; p.cb(v ? (p.kind === 'providePin' ? { confirmed: true, pin: String(v) } : { confirmed: true }) : { confirmed: false }); });
+  // Keyboard shortcuts that run macros from anywhere.
+  ipcMain.handle('keys', (e, list) => {
+    if (e.sender !== win.webContents || !Array.isArray(list)) return [];
+    globalShortcut.unregisterAll();
+    return list.slice(0, 50).filter(k => typeof k === 'string' && /^(((Control|Alt|Shift)\+)+([A-Z0-9]|num\d)|((Control|Alt|Shift)\+)*F\d{1,2})$/.test(k)).filter(k => { try { return !globalShortcut.register(k, () => win && win.webContents.send('key', k)); } catch { return true; } });
+  });
   session.setPermissionRequestHandler((_w, what, cb) => cb(what === 'fullscreen'));
   // Links open in the normal browser; the app window never leaves the app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -50,4 +63,5 @@ ipcMain.on('win', (e, what) => {
   if (what === 'close') win.close();
 });
 app.on('window-all-closed', () => app.quit());
+app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('quit', () => { if (helper) { helper.stdin.end(); helper.kill(); } });

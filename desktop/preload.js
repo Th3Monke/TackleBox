@@ -1,2 +1,2 @@
 const { contextBridge, ipcRenderer } = require('electron');
-contextBridge.exposeInMainWorld('shell', { min: () => ipcRenderer.send('win', 'min'), max: () => ipcRenderer.send('win', 'max'), mini: on => ipcRenderer.send('win', on ? 'mini' : 'full'), close: () => ipcRenderer.send('win', 'close') });
+contextBridge.exposeInMainWorld('shell', { min: () => ipcRenderer.send('win', 'min'), max: () => ipcRenderer.send('win', 'max'), mini: on => ipcRenderer.send('win', on ? 'mini' : 'full'), keys: l => ipcRenderer.invoke('keys', l), onKey: f => ipcRenderer.on('key', (_e, k) => f(k)), onBt: f => ipcRenderer.on('bt', (_e, m) => f(m)), btPick: id => ipcRenderer.send('bt-pick', id), btPin: v => ipcRenderer.send('bt-pin', v), close: () => ipcRenderer.send('win', 'close') });

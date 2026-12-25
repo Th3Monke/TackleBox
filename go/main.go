@@ -27,6 +27,9 @@ import (
 //go:embed index.html
 var page string
 
+//go:embed phone.html
+var phonePage string
+
 // The only internet hosts the app may reach.
 var hosts = map[string]bool{
 	"catalog.flipperzero.one":   true,
@@ -83,6 +86,8 @@ func session(ctx context.Context, c *websocket.Conn) {
 			send(map[string]string{"t": "closed"})
 		}
 	}
+	phones.setDesk(func(b []byte) { c.Write(ctx, websocket.MessageText, b) })
+	defer phones.stop()
 	defer func() {
 		pm.Lock()
 		if port != nil {
@@ -167,6 +172,8 @@ func session(ctx context.Context, c *websocket.Conn) {
 			if len(b) == 0 {
 				send(map[string]string{"t": "ack"})
 			}
+		} else if bytes.HasPrefix(b, []byte(`{"t":"tophone"`)) {
+			phones.send(b)
 		} else if strings.Contains(string(b), `"reset"`) && p != nil {
 			closePort(p)
 		} else if strings.Contains(string(b), `"scan"`) && p != nil {
@@ -248,6 +255,24 @@ func main() {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.WriteHeader(res.StatusCode)
 		io.Copy(w, res.Body)
+	}))
+	mux.HandleFunc("/stats", guard(func(w http.ResponseWriter, r *http.Request) {
+		cpu, ram := usage()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{"cpu": cpu, "ram": ram, "song": song()})
+	}))
+	mux.HandleFunc("/phone", guard(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" || r.Header.Get("Origin") != "http://"+host {
+			http.Error(w, "not allowed", 400)
+			return
+		}
+		u := ""
+		phones.stop()
+		if r.URL.Query().Get("on") == "1" {
+			u = phones.start()
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"url": u})
 	}))
 	mux.HandleFunc("/ws", guard(func(w http.ResponseWriter, r *http.Request) {
 		c, err := websocket.Accept(w, r, nil) // checks Origin matches Host

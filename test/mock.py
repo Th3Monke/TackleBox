@@ -5,7 +5,7 @@ from google.protobuf.internal.decoder import _DecodeVarint32
 from google.protobuf.internal.encoder import _VarintBytes
 class Mock:
   def __init__(s,portfile):
-    s.pf=portfile;s.fs={'/int':None,'/int/.momentum_settings.txt':b'asset_pack: OldPack\nanim_speed: 100\n','/ext':None,'/ext/subghz':None,'/ext/infrared':None,'/ext/infrared/tv.ir':b'TV'*3000,'/ext/nfc':None};s.fw='1.5.1';s.fork='Official';s.keys=[];s.clock=None;s.alerts=0;s.updated=None;s.corrupt=0;s.sessions=0;s.vd=None;s.pressed=[];s.launched=None;s.loaded=None;s.typed=[];s.boots=[]
+    s.pf=portfile;s.fs={'/int':None,'/int/.momentum_settings.txt':b'asset_pack: OldPack\nanim_speed: 100\n','/ext':None,'/ext/subghz':None,'/ext/infrared':None,'/ext/infrared/tv.ir':b'TV'*3000,'/ext/nfc':None};s.fw='1.5.1';s.fork='Official';s.keys=[];s.clock=None;s.alerts=0;s.updated=None;s.corrupt=0;s.sessions=0;s.vd=None;s.pressed=[];s.launched=None;s.loaded=None;s.typed=[];s.boots=[];s.sent=[]
     s.m=None;threading.Thread(target=s.run,daemon=True).start()
   def run(s):
     while True:
@@ -14,6 +14,9 @@ class Mock:
       except OSError as e:print('mock',e)
       open(s.pf,'w').write('');os.close(sl);os.close(m);time.sleep(s.down);
   down=2
+  def ir(s,n):
+    assert s.launched and s.launched[0]=='Infrared' and s.loaded
+    t=s.fs[s.loaded].decode();assert t.startswith('Filetype: IR signals file\nVersion: 1\n');p=t.split('name: '+n+'\n');assert len(p)==2,(n,len(p));return p[1].split('#')[0].strip()
   def rd(s):
     while not s.stop:
       if select.select([s.m],[],[],.1)[0]:return os.read(s.m,4096)
@@ -25,11 +28,23 @@ class Mock:
     else:m.empty.SetInParent()
     b=m.SerializeToString();b=_VarintBytes(len(b))+b
     while b:b=b[os.write(s.m,b):]
-  def serve(s):
+  def ble(s):
+    import socket
+    a,b=socket.socketpair();s.m=a.fileno();s.stop=False;s._k=(a,b)
+    def r():
+      try:s.serve(True)
+      except OSError as e:print('mock ble',e)
+    threading.Thread(target=r,daemon=True).start();return b
+  def serve(s,ble=False):
+    if not ble:s.hand()
+    s.sessions+=1;s.loop()
+  def hand(s):
     time.sleep(.3);os.write(s.m,b'\r\nWelcome to Flipper Zero CLI!\r\n\r\n>: ');b=b''
     while b'\r' not in b:b+=s.rd()
     assert b==b'start_rpc_session\r',b
-    os.write(s.m,b'start_rpc_session\r\n');s.sessions+=1;b=b'';w=None
+    os.write(s.m,b'start_rpc_session\r\n')
+  def loop(s):
+    b=b'';w=None
     while True:
       b+=s.rd()
       while b:
@@ -81,10 +96,10 @@ class Mock:
         elif k=='system_reboot_request':
           if r.mode==2:s.fw='mntm-012';s.fork='Momentum'
           s.boots.append(r.mode);raise OSError('reboot %d'%r.mode)
-        elif k=='app_start_request':s.launched=(r.name,r.args);s.send(i)
+        elif k=='app_start_request':s.launched=(r.name,r.args);s.loaded=None;s.send(i)
         elif k=='app_exit_request':s.launched=None;s.send(i)
         elif k=='app_load_file_request':s.loaded=r.path;s.send(i)
-        elif k=='app_button_press_request':s.pressed.append(r.args);s.send(i)
+        elif k=='app_button_press_request':s.pressed.append(r.args);s.sent.append(s.ir(r.args));s.send(i)
         elif k=='app_button_release_request':s.pressed.append('^');s.send(i)
         elif k=='gui_start_virtual_display_request':
           if s.vd is not None:s.send(i,19)

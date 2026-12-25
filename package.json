@@ -2,9 +2,13 @@
   "name": "tacklebox",
   "version": "1.0.0",
   "private": true,
-  "scripts": {"build": "bash build.sh"},
+  "scripts": {
+    "build": "bash build.sh"
+  },
   "devDependencies": {
     "@fontsource/chakra-petch": "^5.0.0 || ^6.0.0",
-    "@fontsource/jersey-10": "^6.0.0"
+    "@fontsource/jersey-10": "^6.0.0",
+    "@fontsource/silkscreen": "^6.0.0",
+    "qrcode-generator": "^2.0.4"
   }
 }
